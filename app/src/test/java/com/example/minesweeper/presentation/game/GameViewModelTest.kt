@@ -5,7 +5,6 @@ import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
-import com.example.minesweeper.domain.usecase.LogoutUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -32,7 +31,6 @@ class GameViewModelTest {
     private lateinit var toggleFlagUseCase: ToggleFlagUseCase
     private lateinit var checkGameStatusUseCase: CheckGameStatusUseCase
     private lateinit var saveGameRecordUseCase: SaveGameRecordUseCase
-    private lateinit var logoutUseCase: LogoutUseCase
 
     @Before
     fun setup() {
@@ -42,7 +40,6 @@ class GameViewModelTest {
         toggleFlagUseCase = ToggleFlagUseCase()
         checkGameStatusUseCase = CheckGameStatusUseCase()
         saveGameRecordUseCase = mockk(relaxed = true)
-        logoutUseCase = mockk(relaxed = true)
     }
 
     @After
@@ -55,8 +52,7 @@ class GameViewModelTest {
         revealCellUseCase,
         toggleFlagUseCase,
         checkGameStatusUseCase,
-        saveGameRecordUseCase,
-        logoutUseCase
+        saveGameRecordUseCase
     )
 
     @Test

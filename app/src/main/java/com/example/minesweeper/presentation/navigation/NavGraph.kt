@@ -1,7 +1,6 @@
 package com.example.minesweeper.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -16,6 +15,8 @@ import com.example.minesweeper.presentation.history.HistoryScreen
 import com.example.minesweeper.presentation.history.HistoryViewModel
 import com.example.minesweeper.presentation.leaderboard.LeaderboardScreen
 import com.example.minesweeper.presentation.leaderboard.LeaderboardViewModel
+import com.example.minesweeper.presentation.settings.SettingsScreen
+import com.example.minesweeper.presentation.settings.SettingsViewModel
 
 @Composable
 fun NavGraph() {
@@ -23,37 +24,8 @@ fun NavGraph() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route
+        startDestination = Screen.Game.route
     ) {
-        composable(route = Screen.Login.route) {
-            val viewModel: AuthViewModel = hiltViewModel()
-            val state by viewModel.state.collectAsState()
-            val currentUser by viewModel.currentUser.collectAsState(initial = null)
-
-            LaunchedEffect(currentUser) {
-                if (currentUser != null) {
-                    navController.navigate(Screen.Game.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
-                }
-            }
-
-            LoginScreen(
-                state = state,
-                onLoginClicked = viewModel::login,
-                onGuestClicked = {
-                    navController.navigate(Screen.Game.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
-                },
-                onLoginSuccess = {
-                    navController.navigate(Screen.Game.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
-                }
-            )
-        }
-
         composable(route = Screen.Game.route) {
             val viewModel: GameViewModel = hiltViewModel()
             val state by viewModel.state.collectAsState()
@@ -64,14 +36,33 @@ fun NavGraph() {
                 onCellLongPressed = viewModel::onCellLongPressed,
                 onRestartClicked = viewModel::onRestartClicked,
                 onDifficultyChanged = viewModel::onDifficultyChanged,
+                onSettingsClicked = { navController.navigate(Screen.Settings.route) }
+            )
+        }
+
+        composable(route = Screen.Settings.route) {
+            val viewModel: SettingsViewModel = hiltViewModel()
+            val currentUser by viewModel.currentUser.collectAsState(initial = null)
+
+            SettingsScreen(
+                currentUser = currentUser,
+                onBackClicked = { navController.popBackStack() },
+                onLoginClicked = { navController.navigate(Screen.Login.route) },
+                onLogoutClicked = viewModel::onLogoutClicked,
                 onHistoryClicked = { navController.navigate(Screen.History.route) },
-                onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) },
-                onLogoutClicked = {
-                    viewModel.onLogoutClicked()
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(0)
-                    }
-                }
+                onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) }
+            )
+        }
+
+        composable(route = Screen.Login.route) {
+            val viewModel: AuthViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsState()
+
+            LoginScreen(
+                state = state,
+                onLoginClicked = viewModel::login,
+                onGuestClicked = { navController.popBackStack() },
+                onLoginSuccess = { navController.popBackStack() }
             )
         }
 

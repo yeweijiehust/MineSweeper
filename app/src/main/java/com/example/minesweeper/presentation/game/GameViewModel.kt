@@ -9,7 +9,6 @@ import com.example.minesweeper.domain.model.GameRecord
 import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
-import com.example.minesweeper.domain.usecase.LogoutUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -28,8 +27,7 @@ class GameViewModel @Inject constructor(
     private val revealCellUseCase: RevealCellUseCase,
     private val toggleFlagUseCase: ToggleFlagUseCase,
     private val checkGameStatusUseCase: CheckGameStatusUseCase,
-    private val saveGameRecordUseCase: SaveGameRecordUseCase,
-    private val logoutUseCase: LogoutUseCase
+    private val saveGameRecordUseCase: SaveGameRecordUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -106,12 +104,6 @@ class GameViewModel @Inject constructor(
             mode = currentMode,
             elapsedSeconds = 0
         )
-    }
-
-    fun onLogoutClicked() {
-        viewModelScope.launch {
-            logoutUseCase()
-        }
     }
 
     private fun startTimer() {

@@ -30,9 +30,7 @@ class GameScreenTest {
                 onCellLongPressed = { _, _ -> },
                 onRestartClicked = {},
                 onDifficultyChanged = {},
-                onHistoryClicked = {},
-                onLeaderboardClicked = {},
-                onLogoutClicked = {}
+                onSettingsClicked = {}
             )
         }
 
@@ -56,9 +54,7 @@ class GameScreenTest {
                 onCellLongPressed = { _, _ -> },
                 onRestartClicked = {},
                 onDifficultyChanged = {},
-                onHistoryClicked = {},
-                onLeaderboardClicked = {},
-                onLogoutClicked = {}
+                onSettingsClicked = {}
             )
         }
 
@@ -85,9 +81,7 @@ class GameScreenTest {
                 },
                 onRestartClicked = {},
                 onDifficultyChanged = {},
-                onHistoryClicked = {},
-                onLeaderboardClicked = {},
-                onLogoutClicked = {}
+                onSettingsClicked = {}
             )
         }
 
