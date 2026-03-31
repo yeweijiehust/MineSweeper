@@ -27,7 +27,9 @@ class GameScreenTest {
             GameScreen(
                 state = state,
                 onCellClicked = { _, _ -> },
-                onCellLongPressed = { _, _ -> }
+                onCellLongPressed = { _, _ -> },
+                onRestartClicked = {},
+                onDifficultyChanged = {}
             )
         }
 
@@ -48,7 +50,9 @@ class GameScreenTest {
                     clickedX = x
                     clickedY = y
                 },
-                onCellLongPressed = { _, _ -> }
+                onCellLongPressed = { _, _ -> },
+                onRestartClicked = {},
+                onDifficultyChanged = {}
             )
         }
 
@@ -72,7 +76,9 @@ class GameScreenTest {
                 onCellLongPressed = { x, y ->
                     longPressedX = x
                     longPressedY = y
-                }
+                },
+                onRestartClicked = {},
+                onDifficultyChanged = {}
             )
         }
 

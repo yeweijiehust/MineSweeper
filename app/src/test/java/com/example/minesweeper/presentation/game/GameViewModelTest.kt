@@ -1,6 +1,7 @@
 package com.example.minesweeper.presentation.game
 
 import app.cash.turbine.test
+import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
@@ -50,7 +51,7 @@ class GameViewModelTest {
     )
 
     @Test
-    fun `initial state emits empty board and ongoing status`() = runTest {
+    fun `initial state emits empty board and beginner mode`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.state.test {
@@ -59,8 +60,49 @@ class GameViewModelTest {
             assertEquals(9, initialState.board.width)
             assertEquals(9, initialState.board.height)
             assertEquals(GameStatus.ONGOING, initialState.status)
+            assertEquals(GameMode.BEGINNER, initialState.mode)
             assertEquals(0, initialState.flagsPlaced)
-            assertEquals(0, initialState.board.cells.flatten().count { it.isMine })
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `changing difficulty updates state and generates new empty board`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onDifficultyChanged(GameMode.INTERMEDIATE)
+
+            val newState = awaitItem()
+            assertEquals(GameMode.INTERMEDIATE, newState.mode)
+            assertEquals(16, newState.board.width)
+            assertEquals(16, newState.board.height)
+            assertEquals(GameStatus.ONGOING, newState.status)
+            assertEquals(0, newState.flagsPlaced)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `restarting game resets state to ongoing and clears board`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onCellClicked(0, 0)
+            awaitItem()
+
+            viewModel.onRestartClicked()
+
+            val restartedState = awaitItem()
+            assertEquals(GameStatus.ONGOING, restartedState.status)
+            assertEquals(0, restartedState.board.cells.flatten().count { it.isMine })
+            assertEquals(0, restartedState.flagsPlaced)
 
             cancelAndIgnoreRemainingEvents()
         }

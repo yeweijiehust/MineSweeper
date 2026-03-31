@@ -3,6 +3,7 @@ package com.example.minesweeper.presentation.game
 import androidx.lifecycle.ViewModel
 import com.example.minesweeper.domain.model.Board
 import com.example.minesweeper.domain.model.Cell
+import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
@@ -24,7 +25,7 @@ class GameViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(
         GameState(
-            board = createEmptyBoard(9, 9)
+            board = createEmptyBoard(GameMode.BEGINNER.width, GameMode.BEGINNER.height)
         )
     )
     val state: StateFlow<GameState> = _state.asStateFlow()
@@ -39,9 +40,9 @@ class GameViewModel @Inject constructor(
 
         if (isFirstClick) {
             currentBoard = generateBoardUseCase(
-                width = currentBoard.width,
-                height = currentBoard.height,
-                mineCount = 10,
+                width = currentState.mode.width,
+                height = currentState.mode.height,
+                mineCount = currentState.mode.mineCount,
                 safeX = x,
                 safeY = y
             )
@@ -67,6 +68,23 @@ class GameViewModel @Inject constructor(
         _state.value = currentState.copy(
             board = newBoard,
             flagsPlaced = flagsPlaced
+        )
+    }
+
+    fun onDifficultyChanged(mode: GameMode) {
+        isFirstClick = true
+        _state.value = GameState(
+            board = createEmptyBoard(mode.width, mode.height),
+            mode = mode
+        )
+    }
+
+    fun onRestartClicked() {
+        isFirstClick = true
+        val currentMode = _state.value.mode
+        _state.value = GameState(
+            board = createEmptyBoard(currentMode.width, currentMode.height),
+            mode = currentMode
         )
     }
 

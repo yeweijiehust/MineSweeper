@@ -21,7 +21,9 @@ class MainActivity : ComponentActivity() {
             GameScreen(
                 state = state,
                 onCellClicked = viewModel::onCellClicked,
-                onCellLongPressed = viewModel::onCellLongPressed
+                onCellLongPressed = viewModel::onCellLongPressed,
+                onRestartClicked = viewModel::onRestartClicked,
+                onDifficultyChanged = viewModel::onDifficultyChanged
             )
         }
     }

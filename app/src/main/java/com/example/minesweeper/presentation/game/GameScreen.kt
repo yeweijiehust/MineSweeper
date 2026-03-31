@@ -4,15 +4,26 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,42 +32,88 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.Cell
+import com.example.minesweeper.domain.model.GameMode
 
 @Composable
 fun GameScreen(
     state: GameState,
     onCellClicked: (Int, Int) -> Unit,
-    onCellLongPressed: (Int, Int) -> Unit
+    onCellLongPressed: (Int, Int) -> Unit,
+    onRestartClicked: () -> Unit,
+    onDifficultyChanged: (GameMode) -> Unit
 ) {
+    var isDropdownExpanded by remember { mutableStateOf(false) }
+    val horizontalScroll = rememberScrollState()
+    val verticalScroll = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(16.dp)
     ) {
-        Text(
-            text = "Status: ${state.status.name}",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Status: ${state.status.name}",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Flags: ${state.flagsPlaced} / ${state.mode.mineCount}",
+                    fontSize = 14.sp
+                )
+            }
 
-        Text(
-            text = "Flags Placed: ${state.flagsPlaced}",
-            fontSize = 18.sp,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box {
+                    Button(onClick = { isDropdownExpanded = true }) {
+                        Text(text = state.mode.name)
+                    }
+                    DropdownMenu(
+                        expanded = isDropdownExpanded,
+                        onDismissRequest = { isDropdownExpanded = false }
+                    ) {
+                        GameMode.entries.forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text(text = mode.name) },
+                                onClick = {
+                                    onDifficultyChanged(mode)
+                                    isDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            state.board.cells.forEach { row ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { cell ->
-                        CellItem(
-                            cell = cell,
-                            modifier = Modifier.weight(1f),
-                            onCellClicked = onCellClicked,
-                            onCellLongPressed = onCellLongPressed
-                        )
+                Button(onClick = onRestartClicked) {
+                    Text(text = "Restart")
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .horizontalScroll(horizontalScroll)
+                .verticalScroll(verticalScroll)
+        ) {
+            Column {
+                state.board.cells.forEach { row ->
+                    Row {
+                        row.forEach { cell ->
+                            CellItem(
+                                cell = cell,
+                                modifier = Modifier.size(40.dp),
+                                onCellClicked = onCellClicked,
+                                onCellLongPressed = onCellLongPressed
+                            )
+                        }
                     }
                 }
             }
@@ -74,7 +131,6 @@ fun CellItem(
 ) {
     Box(
         modifier = modifier
-            .aspectRatio(1f)
             .testTag("Cell_${cell.x}_${cell.y}")
             .border(1.dp, Color.Gray)
             .background(if (cell.isRevealed) Color.LightGray else Color.DarkGray)
