@@ -2,10 +2,14 @@ package com.example.minesweeper.di
 
 import com.example.minesweeper.domain.repository.GameRepository
 import com.example.minesweeper.domain.repository.LeaderboardRepository
+import com.example.minesweeper.domain.repository.UserRepository
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.GetGameRecordsUseCase
 import com.example.minesweeper.domain.usecase.GetLeaderboardUseCase
+import com.example.minesweeper.domain.usecase.LoginUseCase
+import com.example.minesweeper.domain.usecase.LogoutUseCase
+import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -46,4 +50,16 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideGetLeaderboardUseCase(repository: LeaderboardRepository): GetLeaderboardUseCase = GetLeaderboardUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideLoginUseCase(repository: UserRepository): LoginUseCase = LoginUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideLogoutUseCase(repository: UserRepository): LogoutUseCase = LogoutUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideObserveCurrentUserUseCase(repository: UserRepository): ObserveCurrentUserUseCase = ObserveCurrentUserUseCase(repository)
 }

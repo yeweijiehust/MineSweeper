@@ -31,7 +31,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onHistoryClicked = {},
-                onLeaderboardClicked = {}
+                onLeaderboardClicked = {},
+                onLogoutClicked = {}
             )
         }
 
@@ -56,7 +57,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onHistoryClicked = {},
-                onLeaderboardClicked = {}
+                onLeaderboardClicked = {},
+                onLogoutClicked = {}
             )
         }
 
@@ -84,7 +86,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onHistoryClicked = {},
-                onLeaderboardClicked = {}
+                onLeaderboardClicked = {},
+                onLogoutClicked = {}
             )
         }
 

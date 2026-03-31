@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -44,7 +45,8 @@ fun GameScreen(
     onRestartClicked: () -> Unit,
     onDifficultyChanged: (GameMode) -> Unit,
     onHistoryClicked: () -> Unit,
-    onLeaderboardClicked: () -> Unit
+    onLeaderboardClicked: () -> Unit,
+    onLogoutClicked: () -> Unit
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
@@ -112,6 +114,13 @@ fun GameScreen(
                     Button(onClick = onLeaderboardClicked) {
                         Text(text = "Ranks")
                     }
+                }
+                Button(
+                    onClick = onLogoutClicked,
+                    modifier = Modifier.padding(top = 8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Text(text = "Logout", color = Color.White)
                 }
             }
         }
