@@ -6,13 +6,17 @@ import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
+import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,6 +32,7 @@ class GameViewModelTest {
     private lateinit var revealCellUseCase: RevealCellUseCase
     private lateinit var toggleFlagUseCase: ToggleFlagUseCase
     private lateinit var checkGameStatusUseCase: CheckGameStatusUseCase
+    private lateinit var saveGameRecordUseCase: SaveGameRecordUseCase
 
     @Before
     fun setup() {
@@ -36,6 +41,7 @@ class GameViewModelTest {
         revealCellUseCase = RevealCellUseCase()
         toggleFlagUseCase = ToggleFlagUseCase()
         checkGameStatusUseCase = CheckGameStatusUseCase()
+        saveGameRecordUseCase = mockk(relaxed = true)
     }
 
     @After
@@ -47,7 +53,8 @@ class GameViewModelTest {
         generateBoardUseCase,
         revealCellUseCase,
         toggleFlagUseCase,
-        checkGameStatusUseCase
+        checkGameStatusUseCase,
+        saveGameRecordUseCase
     )
 
     @Test
@@ -144,6 +151,29 @@ class GameViewModelTest {
             val stateWithoutFlag = awaitItem()
             assertEquals(false, stateWithoutFlag.board.cells[0][0].isFlagged)
             assertEquals(0, stateWithoutFlag.flagsPlaced)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `clicking mine changes status to LOST and saves record`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onCellClicked(0, 0)
+            val stateAfterFirstClick = awaitItem()
+
+            val mineCell = stateAfterFirstClick.board.cells.flatten().first { it.isMine }
+
+            viewModel.onCellClicked(mineCell.x, mineCell.y)
+            val lostState = awaitItem()
+
+            assertEquals(GameStatus.LOST, lostState.status)
+
+            coVerify(exactly = 1) { saveGameRecordUseCase(any()) }
 
             cancelAndIgnoreRemainingEvents()
         }

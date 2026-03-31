@@ -8,5 +8,6 @@ data class GameState(
     val board: Board,
     val status: GameStatus = GameStatus.ONGOING,
     val mode: GameMode = GameMode.BEGINNER,
-    val flagsPlaced: Int = 0
+    val flagsPlaced: Int = 0,
+    val elapsedSeconds: Int = 0
 )
