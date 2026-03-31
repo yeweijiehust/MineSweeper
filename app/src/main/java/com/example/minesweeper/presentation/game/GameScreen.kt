@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -40,7 +42,8 @@ fun GameScreen(
     onCellClicked: (Int, Int) -> Unit,
     onCellLongPressed: (Int, Int) -> Unit,
     onRestartClicked: () -> Unit,
-    onDifficultyChanged: (GameMode) -> Unit
+    onDifficultyChanged: (GameMode) -> Unit,
+    onHistoryClicked: () -> Unit
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
@@ -65,34 +68,46 @@ fun GameScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
+                    text = "Time: ${state.elapsedSeconds}s",
+                    fontSize = 14.sp
+                )
+                Text(
                     text = "Flags: ${state.flagsPlaced} / ${state.mode.mineCount}",
                     fontSize = 14.sp
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box {
-                    Button(onClick = { isDropdownExpanded = true }) {
-                        Text(text = state.mode.name)
-                    }
-                    DropdownMenu(
-                        expanded = isDropdownExpanded,
-                        onDismissRequest = { isDropdownExpanded = false }
-                    ) {
-                        GameMode.entries.forEach { mode ->
-                            DropdownMenuItem(
-                                text = { Text(text = mode.name) },
-                                onClick = {
-                                    onDifficultyChanged(mode)
-                                    isDropdownExpanded = false
-                                }
-                            )
+            Column(horizontalAlignment = Alignment.End) {
+                Row {
+                    Box {
+                        Button(onClick = { isDropdownExpanded = true }) {
+                            Text(text = state.mode.name)
+                        }
+                        DropdownMenu(
+                            expanded = isDropdownExpanded,
+                            onDismissRequest = { isDropdownExpanded = false }
+                        ) {
+                            GameMode.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = { Text(text = mode.name) },
+                                    onClick = {
+                                        onDifficultyChanged(mode)
+                                        isDropdownExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = onRestartClicked) {
+                        Text(text = "Restart")
+                    }
                 }
-
-                Button(onClick = onRestartClicked) {
-                    Text(text = "Restart")
+                Button(
+                    onClick = onHistoryClicked,
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text(text = "History")
                 }
             }
         }

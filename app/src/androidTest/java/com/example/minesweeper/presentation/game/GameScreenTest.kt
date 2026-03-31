@@ -29,7 +29,8 @@ class GameScreenTest {
                 onCellClicked = { _, _ -> },
                 onCellLongPressed = { _, _ -> },
                 onRestartClicked = {},
-                onDifficultyChanged = {}
+                onDifficultyChanged = {},
+                onHistoryClicked = {}
             )
         }
 
@@ -52,7 +53,8 @@ class GameScreenTest {
                 },
                 onCellLongPressed = { _, _ -> },
                 onRestartClicked = {},
-                onDifficultyChanged = {}
+                onDifficultyChanged = {},
+                onHistoryClicked = {}
             )
         }
 
@@ -78,7 +80,8 @@ class GameScreenTest {
                     longPressedY = y
                 },
                 onRestartClicked = {},
-                onDifficultyChanged = {}
+                onDifficultyChanged = {},
+                onHistoryClicked = {}
             )
         }
 

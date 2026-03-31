@@ -131,6 +131,8 @@ class GameViewModelTest {
 
             cancelAndIgnoreRemainingEvents()
         }
+
+        viewModel.onRestartClicked()
     }
 
     @Test
