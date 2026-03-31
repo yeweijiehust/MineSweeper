@@ -30,4 +30,7 @@ object DatabaseModule {
     fun provideGameRecordDao(database: AppDatabase): GameRecordDao {
         return database.gameRecordDao()
     }
+
+
+
 }

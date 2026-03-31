@@ -11,6 +11,8 @@ import com.example.minesweeper.presentation.game.GameScreen
 import com.example.minesweeper.presentation.game.GameViewModel
 import com.example.minesweeper.presentation.history.HistoryScreen
 import com.example.minesweeper.presentation.history.HistoryViewModel
+import com.example.minesweeper.presentation.leaderboard.LeaderboardScreen
+import com.example.minesweeper.presentation.leaderboard.LeaderboardViewModel
 
 @Composable
 fun NavGraph() {
@@ -30,7 +32,8 @@ fun NavGraph() {
                 onCellLongPressed = viewModel::onCellLongPressed,
                 onRestartClicked = viewModel::onRestartClicked,
                 onDifficultyChanged = viewModel::onDifficultyChanged,
-                onHistoryClicked = { navController.navigate(Screen.History.route) }
+                onHistoryClicked = { navController.navigate(Screen.History.route) },
+                onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) }
             )
         }
 
@@ -40,6 +43,17 @@ fun NavGraph() {
 
             HistoryScreen(
                 state = state,
+                onBackClicked = { navController.popBackStack() }
+            )
+        }
+
+        composable(route = Screen.Leaderboard.route) {
+            val viewModel: LeaderboardViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsState()
+
+            LeaderboardScreen(
+                state = state,
+                onFetchLeaderboard = viewModel::fetchLeaderboard,
                 onBackClicked = { navController.popBackStack() }
             )
         }

@@ -43,7 +43,8 @@ fun GameScreen(
     onCellLongPressed: (Int, Int) -> Unit,
     onRestartClicked: () -> Unit,
     onDifficultyChanged: (GameMode) -> Unit,
-    onHistoryClicked: () -> Unit
+    onHistoryClicked: () -> Unit,
+    onLeaderboardClicked: () -> Unit
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
@@ -103,11 +104,14 @@ fun GameScreen(
                         Text(text = "Restart")
                     }
                 }
-                Button(
-                    onClick = onHistoryClicked,
-                    modifier = Modifier.padding(top = 8.dp)
-                ) {
-                    Text(text = "History")
+                Row(modifier = Modifier.padding(top = 8.dp)) {
+                    Button(onClick = onHistoryClicked) {
+                        Text(text = "History")
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = onLeaderboardClicked) {
+                        Text(text = "Ranks")
+                    }
                 }
             }
         }

@@ -1,9 +1,11 @@
 package com.example.minesweeper.di
 
 import com.example.minesweeper.domain.repository.GameRepository
+import com.example.minesweeper.domain.repository.LeaderboardRepository
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.GetGameRecordsUseCase
+import com.example.minesweeper.domain.usecase.GetLeaderboardUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -40,4 +42,8 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideGetGameRecordsUseCase(repository: GameRepository): GetGameRecordsUseCase = GetGameRecordsUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideGetLeaderboardUseCase(repository: LeaderboardRepository): GetLeaderboardUseCase = GetLeaderboardUseCase(repository)
 }
