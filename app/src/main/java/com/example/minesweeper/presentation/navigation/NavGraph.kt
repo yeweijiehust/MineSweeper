@@ -39,7 +39,8 @@ fun NavGraph() {
                 onCellLongPressed = viewModel::onCellLongPressed,
                 onRestartClicked = viewModel::onRestartClicked,
                 onDifficultyChanged = viewModel::onDifficultyChanged,
-                onSettingsClicked = { navController.navigate(Screen.Settings.route) }
+                onSettingsClicked = { navController.navigate(Screen.Settings.route) },
+                onItemClicked = viewModel::onItemClicked
             )
         }
 

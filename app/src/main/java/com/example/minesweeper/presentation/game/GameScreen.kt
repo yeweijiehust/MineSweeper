@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
+import com.example.minesweeper.domain.model.ItemType
 
 @Composable
 fun GameScreen(
@@ -43,7 +45,8 @@ fun GameScreen(
     onCellLongPressed: (Int, Int) -> Unit,
     onRestartClicked: () -> Unit,
     onDifficultyChanged: (GameMode) -> Unit,
-    onSettingsClicked: () -> Unit
+    onSettingsClicked: () -> Unit,
+    onItemClicked: (ItemType) -> Unit
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
@@ -57,9 +60,9 @@ fun GameScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
+                .padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Column {
                 Text(
@@ -75,6 +78,14 @@ fun GameScreen(
                     text = "Flags: ${state.flagsPlaced} / ${state.mode.mineCount}",
                     fontSize = 14.sp
                 )
+                if (state.usedItem) {
+                    Text(
+                        text = "Ranked: OFF",
+                        fontSize = 14.sp,
+                        color = Color.Red,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             Column(horizontalAlignment = Alignment.End) {
@@ -109,6 +120,38 @@ fun GameScreen(
                 ) {
                     Text(text = "Menu")
                 }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val shieldCount = state.inventory[ItemType.SHIELD] ?: 0
+            val scannerCount = state.inventory[ItemType.SCANNER] ?: 0
+
+            Button(
+                onClick = { onItemClicked(ItemType.SHIELD) },
+                enabled = shieldCount > 0 && !state.isShieldActive,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (state.isShieldActive) Color.Blue else Color.DarkGray
+                ),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(text = if (state.isShieldActive) "Shield ON" else "Shield ($shieldCount)")
+            }
+
+            Button(
+                onClick = { onItemClicked(ItemType.SCANNER) },
+                enabled = scannerCount > 0 && !state.isScannerActive,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (state.isScannerActive) Color.Blue else Color.DarkGray
+                ),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(text = if (state.isScannerActive) "Scanner ON" else "Scan ($scannerCount)")
             }
         }
 

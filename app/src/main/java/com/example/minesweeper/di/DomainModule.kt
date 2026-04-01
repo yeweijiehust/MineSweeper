@@ -6,6 +6,7 @@ import com.example.minesweeper.domain.repository.InventoryRepository
 import com.example.minesweeper.domain.repository.LeaderboardRepository
 import com.example.minesweeper.domain.repository.UserRepository
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
+import com.example.minesweeper.domain.usecase.ConsumeItemUseCase
 import com.example.minesweeper.domain.usecase.DailyCheckInUseCase
 import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.GetGameRecordsUseCase
@@ -87,4 +88,8 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideObserveInventoryUseCase(repository: InventoryRepository): ObserveInventoryUseCase = ObserveInventoryUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideConsumeItemUseCase(repository: InventoryRepository): ConsumeItemUseCase = ConsumeItemUseCase(repository)
 }
