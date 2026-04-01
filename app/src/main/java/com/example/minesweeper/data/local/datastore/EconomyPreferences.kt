@@ -5,12 +5,17 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class EconomyPreferences(
     private val dataStore: DataStore<Preferences>
 ) {
+    val coinsFlow: Flow<Int> = dataStore.data.map { preferences ->
+        preferences[COINS_KEY] ?: 0
+    }
+
     suspend fun addCoins(amount: Int) {
         dataStore.edit { preferences ->
             val currentCoins = preferences[COINS_KEY] ?: 0
@@ -18,10 +23,15 @@ class EconomyPreferences(
         }
     }
 
+    suspend fun removeCoins(amount: Int) {
+        dataStore.edit { preferences ->
+            val currentCoins = preferences[COINS_KEY] ?: 0
+            preferences[COINS_KEY] = (currentCoins - amount).coerceAtLeast(0)
+        }
+    }
+
     suspend fun getCoins(): Int {
-        return dataStore.data.map { preferences ->
-            preferences[COINS_KEY] ?: 0
-        }.first()
+        return coinsFlow.first()
     }
 
     suspend fun saveCheckIn(timestamp: Long, streak: Int) {

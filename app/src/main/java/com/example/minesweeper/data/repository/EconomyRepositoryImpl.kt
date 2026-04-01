@@ -2,6 +2,7 @@ package com.example.minesweeper.data.repository
 
 import com.example.minesweeper.data.local.datastore.EconomyPreferences
 import com.example.minesweeper.domain.repository.EconomyRepository
+import kotlinx.coroutines.flow.Flow
 
 class EconomyRepositoryImpl(
     private val preferences: EconomyPreferences
@@ -11,8 +12,16 @@ class EconomyRepositoryImpl(
         preferences.addCoins(amount)
     }
 
+    override suspend fun removeCoins(amount: Int) {
+        preferences.removeCoins(amount)
+    }
+
     override suspend fun getCoins(): Int {
         return preferences.getCoins()
+    }
+
+    override fun observeCoins(): Flow<Int> {
+        return preferences.coinsFlow
     }
 
     override suspend fun saveCheckIn(timestamp: Long, streak: Int) {

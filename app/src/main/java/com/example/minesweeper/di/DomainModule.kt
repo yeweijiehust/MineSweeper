@@ -2,6 +2,7 @@ package com.example.minesweeper.di
 
 import com.example.minesweeper.domain.repository.EconomyRepository
 import com.example.minesweeper.domain.repository.GameRepository
+import com.example.minesweeper.domain.repository.InventoryRepository
 import com.example.minesweeper.domain.repository.LeaderboardRepository
 import com.example.minesweeper.domain.repository.UserRepository
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
@@ -11,7 +12,10 @@ import com.example.minesweeper.domain.usecase.GetGameRecordsUseCase
 import com.example.minesweeper.domain.usecase.GetLeaderboardUseCase
 import com.example.minesweeper.domain.usecase.LoginUseCase
 import com.example.minesweeper.domain.usecase.LogoutUseCase
+import com.example.minesweeper.domain.usecase.ObserveCoinsUseCase
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
+import com.example.minesweeper.domain.usecase.ObserveInventoryUseCase
+import com.example.minesweeper.domain.usecase.PurchaseItemUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -68,4 +72,19 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideDailyCheckInUseCase(repository: EconomyRepository): DailyCheckInUseCase = DailyCheckInUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun providePurchaseItemUseCase(
+        economyRepository: EconomyRepository,
+        inventoryRepository: InventoryRepository
+    ): PurchaseItemUseCase = PurchaseItemUseCase(economyRepository, inventoryRepository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideObserveCoinsUseCase(repository: EconomyRepository): ObserveCoinsUseCase = ObserveCoinsUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideObserveInventoryUseCase(repository: InventoryRepository): ObserveInventoryUseCase = ObserveInventoryUseCase(repository)
 }

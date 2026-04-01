@@ -34,7 +34,8 @@ fun SettingsScreen(
     onLogoutClicked: () -> Unit,
     onHistoryClicked: () -> Unit,
     onLeaderboardClicked: () -> Unit,
-    onCheckInClicked: () -> Unit
+    onCheckInClicked: () -> Unit,
+    onStoreClicked: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -114,6 +115,16 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
                 Text(text = "Daily Check-In", color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = onStoreClicked,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4AF37)),
+                modifier = Modifier.fillMaxWidth(0.7f)
+            ) {
+                Text(text = "Item Store", color = Color.Black)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

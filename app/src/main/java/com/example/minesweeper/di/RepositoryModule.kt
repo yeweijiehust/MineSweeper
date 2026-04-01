@@ -2,14 +2,17 @@ package com.example.minesweeper.di
 
 import com.example.minesweeper.data.local.dao.GameRecordDao
 import com.example.minesweeper.data.local.datastore.EconomyPreferences
+import com.example.minesweeper.data.local.datastore.InventoryPreferences
 import com.example.minesweeper.data.local.datastore.UserPreferences
 import com.example.minesweeper.data.remote.api.MinesweeperApi
 import com.example.minesweeper.data.repository.EconomyRepositoryImpl
 import com.example.minesweeper.data.repository.GameRepositoryImpl
+import com.example.minesweeper.data.repository.InventoryRepositoryImpl
 import com.example.minesweeper.data.repository.LeaderboardRepositoryImpl
 import com.example.minesweeper.data.repository.UserRepositoryImpl
 import com.example.minesweeper.domain.repository.EconomyRepository
 import com.example.minesweeper.domain.repository.GameRepository
+import com.example.minesweeper.domain.repository.InventoryRepository
 import com.example.minesweeper.domain.repository.LeaderboardRepository
 import com.example.minesweeper.domain.repository.UserRepository
 import dagger.Module
@@ -44,5 +47,11 @@ object RepositoryModule {
     @Singleton
     fun provideEconomyRepository(prefs: EconomyPreferences): EconomyRepository {
         return EconomyRepositoryImpl(prefs)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInventoryRepository(prefs: InventoryPreferences): InventoryRepository {
+        return InventoryRepositoryImpl(prefs)
     }
 }

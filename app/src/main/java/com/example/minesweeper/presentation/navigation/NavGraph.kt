@@ -18,6 +18,8 @@ import com.example.minesweeper.presentation.leaderboard.LeaderboardScreen
 import com.example.minesweeper.presentation.leaderboard.LeaderboardViewModel
 import com.example.minesweeper.presentation.settings.SettingsScreen
 import com.example.minesweeper.presentation.settings.SettingsViewModel
+import com.example.minesweeper.presentation.store.StoreScreen
+import com.example.minesweeper.presentation.store.StoreViewModel
 
 @Composable
 fun NavGraph() {
@@ -53,7 +55,20 @@ fun NavGraph() {
                 onLogoutClicked = viewModel::onLogoutClicked,
                 onHistoryClicked = { navController.navigate(Screen.History.route) },
                 onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) },
-                onCheckInClicked = viewModel::onCheckInClicked
+                onCheckInClicked = viewModel::onCheckInClicked,
+                onStoreClicked = { navController.navigate(Screen.Store.route) }
+            )
+        }
+
+        composable(route = Screen.Store.route) {
+            val viewModel: StoreViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsState()
+
+            StoreScreen(
+                state = state,
+                uiEvent = viewModel.uiEvent,
+                onPurchaseClicked = viewModel::onPurchaseClicked,
+                onBackClicked = { navController.popBackStack() }
             )
         }
 
