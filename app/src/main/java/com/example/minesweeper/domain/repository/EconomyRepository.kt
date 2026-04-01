@@ -3,6 +3,7 @@ package com.example.minesweeper.domain.repository
 import kotlinx.coroutines.flow.Flow
 
 interface EconomyRepository {
+    suspend fun syncEconomy()
     suspend fun getLastCheckInTimestamp(): Long
     suspend fun getCheckInStreak(): Int
     suspend fun saveCheckIn(timestamp: Long, streak: Int)

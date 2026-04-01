@@ -20,6 +20,7 @@ import com.example.minesweeper.domain.usecase.PurchaseItemUseCase
 import com.example.minesweeper.domain.usecase.RegisterUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
+import com.example.minesweeper.domain.usecase.SyncUserDataUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
 import dagger.Module
 import dagger.Provides
@@ -97,4 +98,11 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideConsumeItemUseCase(repository: InventoryRepository): ConsumeItemUseCase = ConsumeItemUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideSyncUserDataUseCase(
+        economyRepository: EconomyRepository,
+        inventoryRepository: InventoryRepository
+    ): SyncUserDataUseCase = SyncUserDataUseCase(economyRepository, inventoryRepository)
 }

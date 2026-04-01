@@ -45,13 +45,21 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideEconomyRepository(prefs: EconomyPreferences): EconomyRepository {
-        return EconomyRepositoryImpl(prefs)
+    fun provideEconomyRepository(
+        prefs: EconomyPreferences,
+        userPrefs: UserPreferences,
+        api: MinesweeperApi
+    ): EconomyRepository {
+        return EconomyRepositoryImpl(prefs, userPrefs, api)
     }
 
     @Provides
     @Singleton
-    fun provideInventoryRepository(prefs: InventoryPreferences): InventoryRepository {
-        return InventoryRepositoryImpl(prefs)
+    fun provideInventoryRepository(
+        prefs: InventoryPreferences,
+        userPrefs: UserPreferences,
+        api: MinesweeperApi
+    ): InventoryRepository {
+        return InventoryRepositoryImpl(prefs, userPrefs, api)
     }
 }

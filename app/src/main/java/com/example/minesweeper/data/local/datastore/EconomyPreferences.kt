@@ -13,7 +13,13 @@ class EconomyPreferences(
     private val dataStore: DataStore<Preferences>
 ) {
     val coinsFlow: Flow<Int> = dataStore.data.map { preferences ->
-        preferences[COINS_KEY] ?: 9990
+        preferences[COINS_KEY] ?: 0
+    }
+
+    suspend fun setCoins(amount: Int) {
+        dataStore.edit { preferences ->
+            preferences[COINS_KEY] = amount
+        }
     }
 
     suspend fun addCoins(amount: Int) {

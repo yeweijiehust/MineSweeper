@@ -3,7 +3,9 @@ package com.example.minesweeper.presentation.register
 import app.cash.turbine.test
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
 import com.example.minesweeper.domain.usecase.RegisterUseCase
+import com.example.minesweeper.domain.usecase.SyncUserDataUseCase
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -25,12 +27,14 @@ class RegisterViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var registerUseCase: RegisterUseCase
     private lateinit var observeCurrentUserUseCase: ObserveCurrentUserUseCase
+    private lateinit var syncUserDataUseCase: SyncUserDataUseCase
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         registerUseCase = mockk()
         observeCurrentUserUseCase = mockk()
+        syncUserDataUseCase = mockk(relaxed = true)
     }
 
     @After
@@ -39,11 +43,11 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `register emits loading then success state`() = runTest {
+    fun `register emits loading then success state and triggers sync`() = runTest {
         every { observeCurrentUserUseCase() } returns flowOf(null)
         coEvery { registerUseCase("NewPlayer", "pass123") } coAnswers { delay(10) }
 
-        val viewModel = RegisterViewModel(registerUseCase, observeCurrentUserUseCase)
+        val viewModel = RegisterViewModel(registerUseCase, observeCurrentUserUseCase, syncUserDataUseCase)
 
         viewModel.state.test {
             val initialState = awaitItem()
@@ -61,17 +65,19 @@ class RegisterViewModelTest {
 
             cancelAndIgnoreRemainingEvents()
         }
+
+        coVerify(exactly = 1) { syncUserDataUseCase() }
     }
 
     @Test
-    fun `register emits error state when username already exists`() = runTest {
+    fun `register emits error state when username already exists and does not sync`() = runTest {
         every { observeCurrentUserUseCase() } returns flowOf(null)
         coEvery { registerUseCase("ExistingPlayer", "pass123") } coAnswers {
             delay(10)
             throw RuntimeException("Username already exists")
         }
 
-        val viewModel = RegisterViewModel(registerUseCase, observeCurrentUserUseCase)
+        val viewModel = RegisterViewModel(registerUseCase, observeCurrentUserUseCase, syncUserDataUseCase)
 
         viewModel.state.test {
             awaitItem()
@@ -87,5 +93,7 @@ class RegisterViewModelTest {
 
             cancelAndIgnoreRemainingEvents()
         }
+
+        coVerify(exactly = 0) { syncUserDataUseCase() }
     }
 }
