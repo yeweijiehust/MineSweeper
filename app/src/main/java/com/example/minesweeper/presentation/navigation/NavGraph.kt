@@ -16,6 +16,8 @@ import com.example.minesweeper.presentation.history.HistoryScreen
 import com.example.minesweeper.presentation.history.HistoryViewModel
 import com.example.minesweeper.presentation.leaderboard.LeaderboardScreen
 import com.example.minesweeper.presentation.leaderboard.LeaderboardViewModel
+import com.example.minesweeper.presentation.register.RegisterScreen
+import com.example.minesweeper.presentation.register.RegisterViewModel
 import com.example.minesweeper.presentation.settings.SettingsScreen
 import com.example.minesweeper.presentation.settings.SettingsViewModel
 import com.example.minesweeper.presentation.store.StoreScreen
@@ -89,12 +91,38 @@ fun NavGraph() {
             LoginScreen(
                 state = state,
                 onLoginClicked = viewModel::login,
+                onNavigateToRegister = { navController.navigate(Screen.Register.route) },
                 onGuestClicked = {
                     navController.navigate(Screen.Game.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
                 onLoginSuccess = {
+                    navController.navigate(Screen.Game.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(route = Screen.Register.route) {
+            val viewModel: RegisterViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsState()
+            val currentUser by viewModel.currentUser.collectAsState(initial = null)
+
+            LaunchedEffect(currentUser) {
+                if (currentUser != null) {
+                    navController.navigate(Screen.Game.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            }
+
+            RegisterScreen(
+                state = state,
+                onRegisterClicked = viewModel::register,
+                onBackClicked = { navController.popBackStack() },
+                onRegisterSuccess = {
                     navController.navigate(Screen.Game.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }

@@ -17,6 +17,7 @@ import com.example.minesweeper.domain.usecase.ObserveCoinsUseCase
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
 import com.example.minesweeper.domain.usecase.ObserveInventoryUseCase
 import com.example.minesweeper.domain.usecase.PurchaseItemUseCase
+import com.example.minesweeper.domain.usecase.RegisterUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
@@ -61,6 +62,10 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideLoginUseCase(repository: UserRepository): LoginUseCase = LoginUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideRegisterUseCase(repository: UserRepository): RegisterUseCase = RegisterUseCase(repository)
 
     @Provides
     @ViewModelScoped

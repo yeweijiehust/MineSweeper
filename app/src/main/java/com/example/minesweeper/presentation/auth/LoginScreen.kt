@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 fun LoginScreen(
     state: AuthState,
     onLoginClicked: (String, String) -> Unit,
+    onNavigateToRegister: () -> Unit,
     onGuestClicked: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
@@ -100,6 +101,10 @@ fun LoginScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(onClick = onNavigateToRegister) {
+            Text("Register Now")
+        }
 
         TextButton(onClick = onGuestClicked) {
             Text("Play as Guest")

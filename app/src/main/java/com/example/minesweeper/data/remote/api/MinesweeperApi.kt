@@ -18,4 +18,9 @@ interface MinesweeperApi {
     suspend fun login(
         @Body request: AuthRequestDto
     ): AuthResponseDto
+
+    @POST("register")
+    suspend fun register(
+        @Body request: AuthRequestDto
+    ): AuthResponseDto
 }

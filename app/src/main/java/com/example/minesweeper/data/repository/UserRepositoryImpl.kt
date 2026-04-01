@@ -22,6 +22,11 @@ class UserRepositoryImpl(
         preferences.saveUser(username, response.token)
     }
 
+    override suspend fun register(username: String, password: String) {
+        val response = api.register(AuthRequestDto(username, password))
+        preferences.saveUser(username, response.token)
+    }
+
     override suspend fun logout() {
         preferences.clearUser()
     }
