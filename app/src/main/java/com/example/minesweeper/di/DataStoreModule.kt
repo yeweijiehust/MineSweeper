@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.example.minesweeper.data.local.datastore.EconomyPreferences
 import com.example.minesweeper.data.local.datastore.UserPreferences
 import dagger.Module
 import dagger.Provides
@@ -29,5 +30,11 @@ object DataStoreModule {
     @Singleton
     fun provideUserPreferences(dataStore: DataStore<Preferences>): UserPreferences {
         return UserPreferences(dataStore)
+    }
+
+    @Provides
+    @Singleton
+    fun provideEconomyPreferences(dataStore: DataStore<Preferences>): EconomyPreferences {
+        return EconomyPreferences(dataStore)
     }
 }

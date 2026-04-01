@@ -1,6 +1,7 @@
 package com.example.minesweeper.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -46,23 +47,42 @@ fun NavGraph() {
 
             SettingsScreen(
                 currentUser = currentUser,
+                uiEvent = viewModel.uiEvent,
                 onBackClicked = { navController.popBackStack() },
                 onLoginClicked = { navController.navigate(Screen.Login.route) },
                 onLogoutClicked = viewModel::onLogoutClicked,
                 onHistoryClicked = { navController.navigate(Screen.History.route) },
-                onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) }
+                onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) },
+                onCheckInClicked = viewModel::onCheckInClicked
             )
         }
 
         composable(route = Screen.Login.route) {
             val viewModel: AuthViewModel = hiltViewModel()
             val state by viewModel.state.collectAsState()
+            val currentUser by viewModel.currentUser.collectAsState(initial = null)
+
+            LaunchedEffect(currentUser) {
+                if (currentUser != null) {
+                    navController.navigate(Screen.Game.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            }
 
             LoginScreen(
                 state = state,
                 onLoginClicked = viewModel::login,
-                onGuestClicked = { navController.popBackStack() },
-                onLoginSuccess = { navController.popBackStack() }
+                onGuestClicked = {
+                    navController.navigate(Screen.Game.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onLoginSuccess = {
+                    navController.navigate(Screen.Game.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
             )
         }
 

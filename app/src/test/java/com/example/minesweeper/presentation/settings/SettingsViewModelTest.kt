@@ -1,16 +1,24 @@
 package com.example.minesweeper.presentation.settings
 
+import app.cash.turbine.test
+import com.example.minesweeper.domain.model.DailyCheckInResult
+import com.example.minesweeper.domain.model.User
+import com.example.minesweeper.domain.usecase.DailyCheckInUseCase
 import com.example.minesweeper.domain.usecase.LogoutUseCase
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
+import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
@@ -33,10 +41,84 @@ class SettingsViewModelTest {
     fun `onLogoutClicked calls logout use case`() = runTest {
         val logoutUseCase = mockk<LogoutUseCase>(relaxed = true)
         val observeCurrentUserUseCase = mockk<ObserveCurrentUserUseCase>(relaxed = true)
-        val viewModel = SettingsViewModel(logoutUseCase, observeCurrentUserUseCase)
+        val dailyCheckInUseCase = mockk<DailyCheckInUseCase>(relaxed = true)
+        val viewModel = SettingsViewModel(logoutUseCase, observeCurrentUserUseCase, dailyCheckInUseCase)
 
         viewModel.onLogoutClicked()
 
         coVerify(exactly = 1) { logoutUseCase() }
+    }
+
+    @Test
+    fun `onCheckInClicked as guest emits login required message`() = runTest {
+        val logoutUseCase = mockk<LogoutUseCase>(relaxed = true)
+        val observeCurrentUserUseCase = mockk<ObserveCurrentUserUseCase>()
+        val dailyCheckInUseCase = mockk<DailyCheckInUseCase>(relaxed = true)
+
+        every { observeCurrentUserUseCase() } returns flowOf(null)
+
+        val viewModel = SettingsViewModel(logoutUseCase, observeCurrentUserUseCase, dailyCheckInUseCase)
+
+        viewModel.uiEvent.test {
+            viewModel.onCheckInClicked()
+
+            val event = awaitItem() as SettingsUiEvent.ShowSnackbar
+            assertEquals("You must be logged in to check in!", event.message)
+
+            coVerify(exactly = 0) { dailyCheckInUseCase() }
+        }
+    }
+
+    @Test
+    fun `onCheckInClicked as user on successful check in emits reward message`() = runTest {
+        val logoutUseCase = mockk<LogoutUseCase>(relaxed = true)
+        val observeCurrentUserUseCase = mockk<ObserveCurrentUserUseCase>()
+        val dailyCheckInUseCase = mockk<DailyCheckInUseCase>()
+
+        every { observeCurrentUserUseCase() } returns
+                flowOf(User("Player1", "token"))
+
+        coEvery { dailyCheckInUseCase(any()) } returns
+                DailyCheckInResult(success = true, coinsRewarded = 50)
+
+        val viewModel = SettingsViewModel(
+            logoutUseCase,
+            observeCurrentUserUseCase,
+            dailyCheckInUseCase
+        )
+
+        viewModel.uiEvent.test {
+            viewModel.onCheckInClicked()
+
+            val event = awaitItem() as SettingsUiEvent.ShowSnackbar
+            assertEquals("Checked in successfully! +50 Coins", event.message)
+
+            coVerify(exactly = 1) { dailyCheckInUseCase(any()) }
+        }
+    }
+
+    @Test
+    fun `onCheckInClicked as user when already checked in emits error message`() = runTest {
+        val logoutUseCase = mockk<LogoutUseCase>(relaxed = true)
+        val observeCurrentUserUseCase = mockk<ObserveCurrentUserUseCase>()
+        val dailyCheckInUseCase = mockk<DailyCheckInUseCase>()
+
+        every { observeCurrentUserUseCase() } returns flowOf(User("Player1", "token"))
+
+        coEvery { dailyCheckInUseCase(any()) } returns
+                DailyCheckInResult(success = false, coinsRewarded = 0)
+
+        val viewModel = SettingsViewModel(
+            logoutUseCase,
+            observeCurrentUserUseCase,
+            dailyCheckInUseCase
+        )
+
+        viewModel.uiEvent.test {
+            viewModel.onCheckInClicked()
+
+            val event = awaitItem() as SettingsUiEvent.ShowSnackbar
+            assertEquals("You have already checked in today.", event.message)
+        }
     }
 }
