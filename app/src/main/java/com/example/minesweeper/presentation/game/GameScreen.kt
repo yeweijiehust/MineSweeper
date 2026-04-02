@@ -170,36 +170,33 @@ fun GameControls(
     val alignment = if (isLargeScreen) Alignment.Start else Alignment.End
 
     Column(horizontalAlignment = alignment) {
-        Row {
-            Box {
-                Button(onClick = { isDropdownExpanded = true }) {
-                    Text(text = state.mode.name)
-                }
-                DropdownMenu(
-                    expanded = isDropdownExpanded,
-                    onDismissRequest = { isDropdownExpanded = false }
-                ) {
-                    GameMode.entries.forEach { mode ->
-                        DropdownMenuItem(
-                            text = { Text(text = mode.name) },
-                            onClick = {
-                                onDifficultyChanged(mode)
-                                isDropdownExpanded = false
-                            }
-                        )
-                    }
+        Box {
+            Button(onClick = { isDropdownExpanded = true }) {
+                Text(text = state.mode.name)
+            }
+            DropdownMenu(
+                expanded = isDropdownExpanded,
+                onDismissRequest = { isDropdownExpanded = false }
+            ) {
+                GameMode.entries.forEach { mode ->
+                    DropdownMenuItem(
+                        text = { Text(text = mode.name) },
+                        onClick = {
+                            onDifficultyChanged(mode)
+                            isDropdownExpanded = false
+                        }
+                    )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Row(modifier = Modifier.padding(top = 8.dp)) {
             Button(onClick = onSettingsClicked) {
                 Text(text = strings.menu)
             }
-        }
-        Button(
-            onClick = onRestartClicked,
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Text(text = strings.restart)
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = onRestartClicked) {
+                Text(text = strings.restart)
+            }
         }
     }
 }
