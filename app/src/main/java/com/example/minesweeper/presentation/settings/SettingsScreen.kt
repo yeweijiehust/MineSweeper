@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -46,10 +48,12 @@ fun SettingsScreen(
     onLeaderboardClicked: () -> Unit,
     onCheckInClicked: () -> Unit,
     onStoreClicked: () -> Unit,
+    onHelperClicked: () -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val strings = LocalAppStrings.current
+    val scrollState = rememberScrollState()
     var isLanguageDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(true) {
@@ -69,7 +73,8 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -148,6 +153,16 @@ fun SettingsScreen(
             }
 
             Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = onHelperClicked,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF673AB7)),
+                modifier = Modifier.fillMaxWidth(0.7f)
+            ) {
+                Text(text = strings.helpAndInstructions, color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = onCheckInClicked,

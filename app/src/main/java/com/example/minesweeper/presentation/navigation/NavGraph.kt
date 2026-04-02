@@ -23,6 +23,7 @@ import com.example.minesweeper.presentation.settings.SettingsScreen
 import com.example.minesweeper.presentation.settings.SettingsViewModel
 import com.example.minesweeper.presentation.store.StoreScreen
 import com.example.minesweeper.presentation.store.StoreViewModel
+import com.example.minesweeper.presentation.helper.HelperScreen
 
 @Composable
 fun NavGraph() {
@@ -64,7 +65,14 @@ fun NavGraph() {
                 onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) },
                 onCheckInClicked = viewModel::onCheckInClicked,
                 onStoreClicked = { navController.navigate(Screen.Store.route) },
+                onHelperClicked = { navController.navigate(Screen.Helper.route) },
                 onLanguageSelected = viewModel::onLanguageSelected
+            )
+        }
+
+        composable(route = Screen.Helper.route) {
+            HelperScreen(
+                onBackClicked = { navController.popBackStack() }
             )
         }
 
