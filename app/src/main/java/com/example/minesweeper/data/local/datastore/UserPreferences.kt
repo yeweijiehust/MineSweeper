@@ -20,6 +20,10 @@ class UserPreferences(
         }
     }
 
+    val languageFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[LANGUAGE_KEY] ?: "ENGLISH"
+    }
+
     suspend fun saveUser(username: String, token: String) {
         dataStore.edit { preferences ->
             preferences[USERNAME_KEY] = username
@@ -34,8 +38,15 @@ class UserPreferences(
         }
     }
 
+    suspend fun setLanguage(languageName: String) {
+        dataStore.edit { preferences ->
+            preferences[LANGUAGE_KEY] = languageName
+        }
+    }
+
     companion object {
         val USERNAME_KEY = stringPreferencesKey("username")
         val TOKEN_KEY = stringPreferencesKey("token")
+        val LANGUAGE_KEY = stringPreferencesKey("language")
     }
 }

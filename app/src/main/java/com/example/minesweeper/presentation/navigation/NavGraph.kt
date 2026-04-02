@@ -22,6 +22,7 @@ import com.example.minesweeper.presentation.settings.SettingsScreen
 import com.example.minesweeper.presentation.settings.SettingsViewModel
 import com.example.minesweeper.presentation.store.StoreScreen
 import com.example.minesweeper.presentation.store.StoreViewModel
+import com.example.minesweeper.domain.model.AppLanguage
 
 @Composable
 fun NavGraph() {
@@ -49,9 +50,11 @@ fun NavGraph() {
         composable(route = Screen.Settings.route) {
             val viewModel: SettingsViewModel = hiltViewModel()
             val currentUser by viewModel.currentUser.collectAsState(initial = null)
+            val currentLanguage by viewModel.currentLanguage.collectAsState(initial = AppLanguage.ENGLISH)
 
             SettingsScreen(
                 currentUser = currentUser,
+                currentLanguage = currentLanguage,
                 uiEvent = viewModel.uiEvent,
                 onBackClicked = { navController.popBackStack() },
                 onLoginClicked = { navController.navigate(Screen.Login.route) },
@@ -59,7 +62,8 @@ fun NavGraph() {
                 onHistoryClicked = { navController.navigate(Screen.History.route) },
                 onLeaderboardClicked = { navController.navigate(Screen.Leaderboard.route) },
                 onCheckInClicked = viewModel::onCheckInClicked,
-                onStoreClicked = { navController.navigate(Screen.Store.route) }
+                onStoreClicked = { navController.navigate(Screen.Store.route) },
+                onLanguageSelected = viewModel::onLanguageSelected
             )
         }
 

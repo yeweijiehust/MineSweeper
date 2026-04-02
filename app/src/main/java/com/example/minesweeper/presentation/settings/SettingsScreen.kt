@@ -1,5 +1,7 @@
 package com.example.minesweeper.presentation.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,25 +11,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.minesweeper.domain.model.AppLanguage
 import com.example.minesweeper.domain.model.User
+import com.example.minesweeper.presentation.theme.LocalAppStrings
 import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun SettingsScreen(
     currentUser: User?,
+    currentLanguage: AppLanguage,
     uiEvent: Flow<SettingsUiEvent>,
     onBackClicked: () -> Unit,
     onLoginClicked: () -> Unit,
@@ -35,17 +45,18 @@ fun SettingsScreen(
     onHistoryClicked: () -> Unit,
     onLeaderboardClicked: () -> Unit,
     onCheckInClicked: () -> Unit,
-    onStoreClicked: () -> Unit
+    onStoreClicked: () -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val strings = LocalAppStrings.current
+    var isLanguageDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(true) {
         uiEvent.collect { event ->
             when (event) {
                 is SettingsUiEvent.ShowSnackbar -> {
-                    snackbarHostState.showSnackbar(
-                        message = event.message
-                    )
+                    snackbarHostState.showSnackbar(message = event.message)
                 }
             }
         }
@@ -68,19 +79,48 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(onClick = onBackClicked) {
-                    Text(text = "Back")
+                    Text(text = strings.back)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "Menu & Settings",
+                    text = strings.menuAndSettings,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(0.7f)
+                    .padding(bottom = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "${strings.language}:", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Box {
+                    Button(onClick = { isLanguageDropdownExpanded = true }) {
+                        Text(text = currentLanguage.displayName)
+                    }
+                    DropdownMenu(
+                        expanded = isLanguageDropdownExpanded,
+                        onDismissRequest = { isLanguageDropdownExpanded = false }
+                    ) {
+                        AppLanguage.entries.forEach { lang ->
+                            DropdownMenuItem(
+                                text = { Text(text = lang.displayName) },
+                                onClick = {
+                                    onLanguageSelected(lang)
+                                    isLanguageDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
             if (currentUser != null) {
                 Text(
-                    text = "Logged in as: ${currentUser.username}",
+                    text = "${strings.loggedInAs} ${currentUser.username}",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Blue,
@@ -91,11 +131,11 @@ fun SettingsScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
                     modifier = Modifier.fillMaxWidth(0.7f)
                 ) {
-                    Text(text = "Logout", color = Color.White)
+                    Text(text = strings.logout, color = Color.White)
                 }
             } else {
                 Text(
-                    text = "You are playing as a Guest",
+                    text = strings.playingAsGuest,
                     fontSize = 18.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -103,7 +143,7 @@ fun SettingsScreen(
                     onClick = onLoginClicked,
                     modifier = Modifier.fillMaxWidth(0.7f)
                 ) {
-                    Text(text = "Login / Register")
+                    Text(text = strings.loginRegister)
                 }
             }
 
@@ -114,7 +154,7 @@ fun SettingsScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
-                Text(text = "Daily Check-In", color = Color.White)
+                Text(text = strings.dailyCheckIn, color = Color.White)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -124,7 +164,7 @@ fun SettingsScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4AF37)),
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
-                Text(text = "Item Store", color = Color.Black)
+                Text(text = strings.itemStore, color = Color.Black)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -133,7 +173,7 @@ fun SettingsScreen(
                 onClick = onHistoryClicked,
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
-                Text(text = "Local Match History")
+                Text(text = strings.matchHistory)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -142,7 +182,7 @@ fun SettingsScreen(
                 onClick = onLeaderboardClicked,
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
-                Text(text = "Global Leaderboards")
+                Text(text = strings.globalLeaderboards)
             }
         }
     }

@@ -5,6 +5,7 @@ import com.example.minesweeper.domain.repository.GameRepository
 import com.example.minesweeper.domain.repository.InventoryRepository
 import com.example.minesweeper.domain.repository.LeaderboardRepository
 import com.example.minesweeper.domain.repository.UserRepository
+import com.example.minesweeper.domain.usecase.ChangeLanguageUseCase
 import com.example.minesweeper.domain.usecase.CheckGameStatusUseCase
 import com.example.minesweeper.domain.usecase.ConsumeItemUseCase
 import com.example.minesweeper.domain.usecase.DailyCheckInUseCase
@@ -16,6 +17,7 @@ import com.example.minesweeper.domain.usecase.LogoutUseCase
 import com.example.minesweeper.domain.usecase.ObserveCoinsUseCase
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
 import com.example.minesweeper.domain.usecase.ObserveInventoryUseCase
+import com.example.minesweeper.domain.usecase.ObserveLanguageUseCase
 import com.example.minesweeper.domain.usecase.PurchaseItemUseCase
 import com.example.minesweeper.domain.usecase.RegisterUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
@@ -105,4 +107,12 @@ object DomainModule {
         economyRepository: EconomyRepository,
         inventoryRepository: InventoryRepository
     ): SyncUserDataUseCase = SyncUserDataUseCase(economyRepository, inventoryRepository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideChangeLanguageUseCase(repository: UserRepository): ChangeLanguageUseCase = ChangeLanguageUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideObserveLanguageUseCase(repository: UserRepository): ObserveLanguageUseCase = ObserveLanguageUseCase(repository)
 }

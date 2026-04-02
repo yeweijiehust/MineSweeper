@@ -3,6 +3,7 @@ package com.example.minesweeper.data.repository
 import com.example.minesweeper.data.local.datastore.UserPreferences
 import com.example.minesweeper.data.remote.api.MinesweeperApi
 import com.example.minesweeper.data.remote.dto.AuthRequestDto
+import com.example.minesweeper.domain.model.AppLanguage
 import com.example.minesweeper.domain.model.User
 import com.example.minesweeper.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,14 @@ class UserRepositoryImpl(
         if (pair != null) User(pair.first, pair.second) else null
     }
 
+    override val language: Flow<AppLanguage> = preferences.languageFlow.map { langName ->
+        try {
+            AppLanguage.valueOf(langName)
+        } catch (e: Exception) {
+            AppLanguage.ENGLISH
+        }
+    }
+
     override suspend fun login(username: String, password: String) {
         val response = api.login(AuthRequestDto(username, password))
         preferences.saveUser(username, response.token)
@@ -29,5 +38,9 @@ class UserRepositoryImpl(
 
     override suspend fun logout() {
         preferences.clearUser()
+    }
+
+    override suspend fun setLanguage(language: AppLanguage) {
+        preferences.setLanguage(language.name)
     }
 }

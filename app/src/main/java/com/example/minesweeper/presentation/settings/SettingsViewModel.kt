@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.example.minesweeper.domain.usecase.DailyCheckInUseCase
 import com.example.minesweeper.domain.usecase.LogoutUseCase
 import com.example.minesweeper.domain.usecase.ObserveCurrentUserUseCase
+import com.example.minesweeper.domain.model.AppLanguage
+import com.example.minesweeper.domain.usecase.ChangeLanguageUseCase
+import com.example.minesweeper.domain.usecase.ObserveLanguageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -16,11 +20,13 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val logoutUseCase: LogoutUseCase,
     private val observeCurrentUserUseCase: ObserveCurrentUserUseCase,
-    private val dailyCheckInUseCase: DailyCheckInUseCase
+    private val dailyCheckInUseCase: DailyCheckInUseCase,
+    private val changeLanguageUseCase: ChangeLanguageUseCase,
+    private val observeLanguageUseCase: ObserveLanguageUseCase
 ) : ViewModel() {
 
     val currentUser = observeCurrentUserUseCase()
-
+    val currentLanguage: Flow<AppLanguage> = observeLanguageUseCase()
     private val _uiEvent = Channel<SettingsUiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
 
@@ -45,6 +51,12 @@ class SettingsViewModel @Inject constructor(
             } else {
                 _uiEvent.send(SettingsUiEvent.ShowSnackbar("You have already checked in today."))
             }
+        }
+    }
+
+    fun onLanguageSelected(language: AppLanguage) {
+        viewModelScope.launch {
+            changeLanguageUseCase(language)
         }
     }
 }

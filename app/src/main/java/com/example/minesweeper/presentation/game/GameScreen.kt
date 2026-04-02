@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.ItemType
+import com.example.minesweeper.presentation.theme.LocalAppStrings
 
 @Composable
 fun GameScreen(
@@ -48,6 +49,7 @@ fun GameScreen(
     onSettingsClicked: () -> Unit,
     onItemClicked: (ItemType) -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
     val verticalScroll = rememberScrollState()
@@ -65,26 +67,11 @@ fun GameScreen(
             verticalAlignment = Alignment.Top
         ) {
             Column {
-                Text(
-                    text = "Status: ${state.status.name}",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Time: ${state.elapsedSeconds}s",
-                    fontSize = 14.sp
-                )
-                Text(
-                    text = "Flags: ${state.flagsPlaced} / ${state.mode.mineCount}",
-                    fontSize = 14.sp
-                )
+                Text(text = "${strings.status}: ${state.status.name}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "${strings.time}: ${state.elapsedSeconds}s", fontSize = 14.sp)
+                Text(text = "${strings.flags}: ${state.flagsPlaced} / ${state.mode.mineCount}", fontSize = 14.sp)
                 if (state.usedItem) {
-                    Text(
-                        text = "Ranked: OFF",
-                        fontSize = 14.sp,
-                        color = Color.Red,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(text = strings.rankedOff, fontSize = 14.sp, color = Color.Red, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -111,14 +98,14 @@ fun GameScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(onClick = onRestartClicked) {
-                        Text(text = "Restart")
+                        Text(text = strings.restart)
                     }
                 }
                 Button(
                     onClick = onSettingsClicked,
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
-                    Text(text = "Menu")
+                    Text(text = strings.menu)
                 }
             }
         }
@@ -140,7 +127,7 @@ fun GameScreen(
                 ),
                 modifier = Modifier.weight(1f)
             ) {
-                Text(text = if (state.isShieldActive) "Shield ON" else "Shield ($shieldCount)")
+                Text(text = if (state.isShieldActive) strings.shieldOn else "${strings.shield} ($shieldCount)")
             }
 
             Button(
@@ -151,7 +138,7 @@ fun GameScreen(
                 ),
                 modifier = Modifier.weight(1f)
             ) {
-                Text(text = if (state.isScannerActive) "Scanner ON" else "Scan ($scannerCount)")
+                Text(text = if (state.isScannerActive) strings.scannerOn else "${strings.scan} ($scannerCount)")
             }
         }
 
@@ -165,12 +152,7 @@ fun GameScreen(
                 state.board.cells.forEach { row ->
                     Row {
                         row.forEach { cell ->
-                            CellItem(
-                                cell = cell,
-                                modifier = Modifier.size(40.dp),
-                                onCellClicked = onCellClicked,
-                                onCellLongPressed = onCellLongPressed
-                            )
+                            CellItem(cell = cell, modifier = Modifier.size(40.dp), onCellClicked = onCellClicked, onCellLongPressed = onCellLongPressed)
                         }
                     }
                 }
@@ -199,16 +181,11 @@ fun CellItem(
         contentAlignment = Alignment.Center
     ) {
         Box(modifier = Modifier.testTag("Cell"))
-
         if (cell.isRevealed) {
             if (cell.isMine) {
                 Text(text = "💣")
             } else if (cell.adjacentMines > 0) {
-                Text(
-                    text = cell.adjacentMines.toString(),
-                    color = Color.Blue,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = cell.adjacentMines.toString(), color = Color.Blue, fontWeight = FontWeight.Bold)
             }
         } else if (cell.isFlagged) {
             Text(text = "🚩")

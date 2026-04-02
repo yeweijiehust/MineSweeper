@@ -1,11 +1,6 @@
 package com.example.minesweeper.presentation.history
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -18,66 +13,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.minesweeper.presentation.theme.LocalAppStrings
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-fun HistoryScreen(
-    state: HistoryState,
-    onBackClicked: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(onClick = onBackClicked) {
-                Text(text = "Back")
-            }
+fun HistoryScreen(state: HistoryState, onBackClicked: () -> Unit) {
+    val strings = LocalAppStrings.current
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = onBackClicked) { Text(text = strings.back) }
             Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "Match History",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = strings.matchHistory, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
 
         LazyColumn {
             items(state.records) { record ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                ) {
+                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        val dateString = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-                            .format(Date(record.dateTimestamp))
-
+                        val dateString = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(record.dateTimestamp))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = if (record.isWin) "Victory" else "Defeat",
+                                text = if (record.isWin) strings.victory else strings.defeat,
                                 color = if (record.isWin) Color.Green else Color.Red,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
+                                fontWeight = FontWeight.Bold, fontSize = 18.sp
                             )
                             Spacer(modifier = Modifier.weight(1f))
                             Text(text = dateString)
                         }
-
-                        Text(
-                            text = "Difficulty: ${record.difficulty.name}",
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                        Text(
-                            text = "Time: ${record.durationSeconds} seconds"
-                        )
+                        Text(text = "${strings.difficulty}: ${record.difficulty.name}", modifier = Modifier.padding(top = 8.dp))
+                        Text(text = "${strings.time}: ${record.durationSeconds} ${strings.seconds}")
                     }
                 }
             }
