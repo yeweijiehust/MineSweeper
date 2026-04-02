@@ -1,10 +1,27 @@
 package com.example.minesweeper.presentation.leaderboard
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,22 +42,50 @@ fun LeaderboardScreen(
 ) {
     val strings = LocalAppStrings.current
     var selectedMode by remember { mutableStateOf(GameMode.BEGINNER) }
+    var isDropdownExpanded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(selectedMode) { onFetchLeaderboard(selectedMode) }
+    LaunchedEffect(selectedMode) {
+        onFetchLeaderboard(selectedMode)
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = onBackClicked) { Text(text = strings.back) }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(onClick = onBackClicked) {
+                Text(text = strings.back)
+            }
             Spacer(modifier = Modifier.weight(1f))
             Text(text = strings.globalLeaderboards, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
 
-        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            GameMode.entries.forEach { mode ->
-                Button(
-                    onClick = { selectedMode = mode },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (selectedMode == mode) Color.Blue else Color.Gray)
-                ) { Text(text = mode.name) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "${strings.difficulty}:", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Box {
+                Button(onClick = { isDropdownExpanded = true }) {
+                    Text(text = selectedMode.name)
+                }
+                DropdownMenu(
+                    expanded = isDropdownExpanded,
+                    onDismissRequest = { isDropdownExpanded = false }
+                ) {
+                    GameMode.entries.forEach { mode ->
+                        DropdownMenuItem(
+                            text = { Text(text = mode.name) },
+                            onClick = {
+                                selectedMode = mode
+                                isDropdownExpanded = false
+                            }
+                        )
+                    }
+                }
             }
         }
 
@@ -55,8 +100,16 @@ fun LeaderboardScreen(
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     itemsIndexed(state.entries) { index, entry ->
                         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = "#${index + 1}", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(end = 16.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "#${index + 1}",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier.padding(end = 16.dp)
+                                )
                                 Column {
                                     Text(text = entry.username, fontWeight = FontWeight.Bold)
                                     val dateString = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(entry.dateTimestamp))
