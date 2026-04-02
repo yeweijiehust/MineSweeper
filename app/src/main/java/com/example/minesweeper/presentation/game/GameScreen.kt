@@ -4,9 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,9 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
@@ -55,8 +55,6 @@ fun GameScreen(
 ) {
     val strings = LocalAppStrings.current
     var isDropdownExpanded by remember { mutableStateOf(false) }
-    val horizontalScroll = rememberScrollState()
-    val verticalScroll = rememberScrollState()
 
     if (state.isGameOverDialogVisible) {
         AlertDialog(
@@ -124,15 +122,15 @@ fun GameScreen(
                         }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(onClick = onRestartClicked) {
-                        Text(text = strings.restart)
+                    Button(onClick = onSettingsClicked) {
+                        Text(text = strings.menu)
                     }
                 }
                 Button(
-                    onClick = onSettingsClicked,
+                    onClick = onRestartClicked,
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
-                    Text(text = strings.menu)
+                    Text(text = strings.restart)
                 }
             }
         }
@@ -169,17 +167,39 @@ fun GameScreen(
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .horizontalScroll(horizontalScroll)
-                .verticalScroll(verticalScroll)
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize()
         ) {
-            Column {
-                state.board.cells.forEach { row ->
-                    Row {
-                        row.forEach { cell ->
-                            CellItem(cell = cell, modifier = Modifier.size(40.dp), onCellClicked = onCellClicked, onCellLongPressed = onCellLongPressed)
+            val isPortrait = maxWidth < maxHeight
+            val isBoardLandscape = state.board.width > state.board.height
+            val shouldTranspose = isPortrait && isBoardLandscape
+
+            val visualWidth = if (shouldTranspose) state.board.height else state.board.width
+            val visualHeight = if (shouldTranspose) state.board.width else state.board.height
+
+            val cellWidth = maxWidth / visualWidth.coerceAtLeast(1)
+            val cellHeight = maxHeight / visualHeight.coerceAtLeast(1)
+            val cellSize = min(cellWidth, cellHeight)
+
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column {
+                    for (vY in 0 until visualHeight) {
+                        Row {
+                            for (vX in 0 until visualWidth) {
+                                val actualX = if (shouldTranspose) vY else vX
+                                val actualY = if (shouldTranspose) vX else vY
+                                val cell = state.board.cells[actualY][actualX]
+
+                                CellItem(
+                                    cell = cell,
+                                    modifier = Modifier.size(cellSize),
+                                    onCellClicked = onCellClicked,
+                                    onCellLongPressed = onCellLongPressed
+                                )
+                            }
                         }
                     }
                 }
@@ -196,7 +216,7 @@ fun CellItem(
     onCellClicked: (Int, Int) -> Unit,
     onCellLongPressed: (Int, Int) -> Unit
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .testTag("Cell_${cell.x}_${cell.y}")
             .border(1.dp, Color.Gray)
@@ -208,14 +228,24 @@ fun CellItem(
         contentAlignment = Alignment.Center
     ) {
         Box(modifier = Modifier.testTag("Cell"))
+
+        val dynamicFontSize = with(LocalDensity.current) {
+            (maxHeight.toPx() * 0.45f).toSp()
+        }
+
         if (cell.isRevealed) {
             if (cell.isMine) {
-                Text(text = "💣")
+                Text(text = "💣", fontSize = dynamicFontSize)
             } else if (cell.adjacentMines > 0) {
-                Text(text = cell.adjacentMines.toString(), color = Color.Blue, fontWeight = FontWeight.Bold)
+                Text(
+                    text = cell.adjacentMines.toString(),
+                    color = Color.Blue,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = dynamicFontSize
+                )
             }
         } else if (cell.isFlagged) {
-            Text(text = "🚩")
+            Text(text = "🚩", fontSize = dynamicFontSize)
         }
     }
 }
