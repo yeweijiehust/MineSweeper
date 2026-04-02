@@ -2,6 +2,7 @@ package com.example.minesweeper.presentation.game
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.minesweeper.domain.audio.AudioController
 import com.example.minesweeper.domain.model.Board
 import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
@@ -32,7 +33,8 @@ class GameViewModel @Inject constructor(
     private val checkGameStatusUseCase: CheckGameStatusUseCase,
     private val saveGameRecordUseCase: SaveGameRecordUseCase,
     observeInventoryUseCase: ObserveInventoryUseCase,
-    private val consumeItemUseCase: ConsumeItemUseCase
+    private val consumeItemUseCase: ConsumeItemUseCase,
+    private val audioController: AudioController
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -75,6 +77,7 @@ class GameViewModel @Inject constructor(
         if (targetCell.isRevealed || targetCell.isFlagged) return
 
         if (currentState.isScannerActive) {
+            audioController.playClick()
             val newBoard = if (targetCell.isMine) {
                 toggleFlagUseCase(currentBoard, x, y)
             } else {
@@ -85,6 +88,7 @@ class GameViewModel @Inject constructor(
         }
 
         if (currentState.isShieldActive && targetCell.isMine) {
+            audioController.playExplosion()
             val newBoard = toggleFlagUseCase(currentBoard, x, y)
             _state.value = currentState.copy(
                 board = newBoard,
@@ -103,12 +107,17 @@ class GameViewModel @Inject constructor(
         val newStatus = checkGameStatusUseCase(finalBoard)
 
         if (newStatus == GameStatus.WON) {
+            audioController.playWin()
             val flaggedCells = finalBoard.cells.map { row ->
                 row.map { cell ->
                     if (cell.isMine && !cell.isFlagged) cell.copy(isFlagged = true) else cell
                 }
             }
             finalBoard = finalBoard.copy(cells = flaggedCells)
+        } else if (newStatus == GameStatus.LOST) {
+            audioController.playExplosion()
+        } else {
+            audioController.playClick()
         }
 
         val isGameOver = newStatus != GameStatus.ONGOING
@@ -130,6 +139,7 @@ class GameViewModel @Inject constructor(
         val currentState = _state.value
         if (currentState.status != GameStatus.ONGOING) return
 
+        audioController.playFlag()
         val newBoard = toggleFlagUseCase(currentState.board, x, y)
         val flagsPlaced = newBoard.cells.flatten().count { it.isFlagged }
 
@@ -147,6 +157,7 @@ class GameViewModel @Inject constructor(
         if (ownedCount > 0) {
             viewModelScope.launch {
                 consumeItemUseCase(itemType)
+                audioController.playClick()
 
                 var shieldActive = currentState.isShieldActive
                 var scannerActive = currentState.isScannerActive
@@ -182,6 +193,7 @@ class GameViewModel @Inject constructor(
     }
 
     fun onRestartClicked() {
+        audioController.playClick()
         stopTimer()
         isFirstClick = true
         val currentMode = _state.value.mode

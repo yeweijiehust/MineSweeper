@@ -58,7 +58,10 @@ data class AppStrings(
     val economyTitle: String,
     val economyDesc: String,
     val itemsTitle: String,
-    val itemsDesc: String
+    val itemsDesc: String,
+    val audioSettings: String,
+    val backgroundMusic: String,
+    val soundEffects: String
 )
 
 val englishStrings = AppStrings(
@@ -116,7 +119,10 @@ val englishStrings = AppStrings(
     economyTitle = "Accounts & Economy",
     economyDesc = "Create an account to synchronize your progress across devices. Log in daily to claim your check-in rewards and earn Coins!",
     itemsTitle = "Item System",
-    itemsDesc = "Use your Coins in the Store to purchase Power-Ups:\n\n• Shield: Protects you from exactly one mine explosion.\n• Scanner: Safely reveals a cell or safely disarms a mine.\n\nNote: Using any item during a match will disable Global Leaderboard ranking for that specific game."
+    itemsDesc = "Use your Coins in the Store to purchase Power-Ups:\n\n• Shield: Protects you from exactly one mine explosion.\n• Scanner: Safely reveals a cell or safely disarms a mine.\n\nNote: Using any item during a match will disable Global Leaderboard ranking for that specific game.",
+    audioSettings = "Audio Settings",
+    backgroundMusic = "Background Music",
+    soundEffects = "Sound Effects"
 )
 
 val spanishStrings = AppStrings(
@@ -174,7 +180,10 @@ val spanishStrings = AppStrings(
     economyTitle = "Cuentas y Economía",
     economyDesc = "Crea una cuenta para sincronizar tu progreso entre dispositivos. ¡Inicia sesión diariamente para reclamar tus recompensas y ganar Monedas!",
     itemsTitle = "Sistema de Artículos",
-    itemsDesc = "Usa tus Monedas en la Tienda para comprar Poderes:\n\n• Escudo: Te protege de exactamente una explosión de mina.\n• Escáner: Revela una casilla o desarma una mina de forma segura.\n\nNota: Usar cualquier artículo durante una partida deshabilitará la clasificación en la Tabla Global para ese juego específico."
+    itemsDesc = "Usa tus Monedas en la Tienda para comprar Poderes:\n\n• Escudo: Te protege de exactamente una explosión de mina.\n• Escáner: Revela una casilla o desarma una mina de forma segura.\n\nNota: Usar cualquier artículo durante una partida deshabilitará la clasificación en la Tabla Global para ese juego específico.",
+    audioSettings = "Configuración de Audio",
+    backgroundMusic = "Música de Fondo",
+    soundEffects = "Efectos de Sonido"
 )
 
 val chineseStrings = AppStrings(
@@ -232,7 +241,10 @@ val chineseStrings = AppStrings(
     economyTitle = "账号与经济系统",
     economyDesc = "创建账号以在不同设备间同步您的进度。每天登录领取签到奖励并赚取金币！",
     itemsTitle = "道具系统",
-    itemsDesc = "在商店中使用金币购买道具：\n\n• 护盾：抵挡一次地雷爆炸。\n• 扫描仪：安全地翻开一个方块或解除一颗地雷。\n\n注意：在比赛中使用任何道具将使该局游戏无法参与全球排行榜排名。"
+    itemsDesc = "在商店中使用金币购买道具：\n\n• 护盾：抵挡一次地雷爆炸。\n• 扫描仪：安全地翻开一个方块或解除一颗地雷。\n\n注意：在比赛中使用任何道具将使该局游戏无法参与全球排行榜排名。",
+    audioSettings = "音频设置",
+    backgroundMusic = "背景音乐",
+    soundEffects = "音效"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { englishStrings }

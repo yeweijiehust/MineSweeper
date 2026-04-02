@@ -13,11 +13,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +42,8 @@ import kotlinx.coroutines.flow.Flow
 fun SettingsScreen(
     currentUser: User?,
     currentLanguage: AppLanguage,
+    isBgmEnabled: Boolean,
+    isSfxEnabled: Boolean,
     uiEvent: Flow<SettingsUiEvent>,
     onBackClicked: () -> Unit,
     onLoginClicked: () -> Unit,
@@ -49,7 +53,9 @@ fun SettingsScreen(
     onCheckInClicked: () -> Unit,
     onStoreClicked: () -> Unit,
     onHelperClicked: () -> Unit,
-    onLanguageSelected: (AppLanguage) -> Unit
+    onLanguageSelected: (AppLanguage) -> Unit,
+    onToggleBgm: () -> Unit,
+    onToggleSfx: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val strings = LocalAppStrings.current
@@ -92,6 +98,37 @@ fun SettingsScreen(
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
+            }
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .padding(bottom = 24.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = strings.audioSettings,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = strings.backgroundMusic, fontSize = 16.sp)
+                        Switch(checked = isBgmEnabled, onCheckedChange = { onToggleBgm() })
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = strings.soundEffects, fontSize = 16.sp)
+                        Switch(checked = isSfxEnabled, onCheckedChange = { onToggleSfx() })
+                    }
+                }
             }
 
             Row(

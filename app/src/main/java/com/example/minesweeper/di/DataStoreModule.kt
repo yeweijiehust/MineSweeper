@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.example.minesweeper.data.local.datastore.AudioPreferences
 import com.example.minesweeper.data.local.datastore.EconomyPreferences
 import com.example.minesweeper.data.local.datastore.InventoryPreferences
 import com.example.minesweeper.data.local.datastore.UserPreferences
@@ -43,5 +44,11 @@ object DataStoreModule {
     @Singleton
     fun provideInventoryPreferences(dataStore: DataStore<Preferences>): InventoryPreferences {
         return InventoryPreferences(dataStore)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAudioPreferences(dataStore: DataStore<Preferences>): AudioPreferences {
+        return AudioPreferences(dataStore)
     }
 }

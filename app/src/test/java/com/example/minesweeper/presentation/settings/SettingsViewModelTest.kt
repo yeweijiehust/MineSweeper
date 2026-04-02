@@ -1,6 +1,7 @@
 package com.example.minesweeper.presentation.settings
 
 import app.cash.turbine.test
+import com.example.minesweeper.domain.audio.AudioController
 import com.example.minesweeper.domain.model.AppLanguage
 import com.example.minesweeper.domain.model.DailyCheckInResult
 import com.example.minesweeper.domain.model.User
@@ -45,15 +46,20 @@ class SettingsViewModelTest {
         observeCurrentUserUseCase: ObserveCurrentUserUseCase = mockk(relaxed = true),
         dailyCheckInUseCase: DailyCheckInUseCase = mockk(relaxed = true),
         changeLanguageUseCase: ChangeLanguageUseCase = mockk(relaxed = true),
-        observeLanguageUseCase: ObserveLanguageUseCase = mockk()
+        observeLanguageUseCase: ObserveLanguageUseCase = mockk(),
+        audioController: AudioController = mockk(relaxed = true)
     ): SettingsViewModel {
         every { observeLanguageUseCase() } returns flowOf(AppLanguage.ENGLISH)
+        every { audioController.isBgmEnabled } returns flowOf(true)
+        every { audioController.isSfxEnabled } returns flowOf(true)
+
         return SettingsViewModel(
             logoutUseCase,
             observeCurrentUserUseCase,
             dailyCheckInUseCase,
             changeLanguageUseCase,
-            observeLanguageUseCase
+            observeLanguageUseCase,
+            audioController
         )
     }
 
@@ -141,5 +147,25 @@ class SettingsViewModelTest {
         viewModel.onLanguageSelected(AppLanguage.SPANISH)
 
         coVerify(exactly = 1) { changeLanguageUseCase(AppLanguage.SPANISH) }
+    }
+
+    @Test
+    fun `onToggleBgm calls audio controller`() = runTest {
+        val audioController = mockk<AudioController>(relaxed = true)
+        val viewModel = createViewModel(audioController = audioController)
+
+        viewModel.onToggleBgm()
+
+        coVerify(exactly = 1) { audioController.toggleBgm() }
+    }
+
+    @Test
+    fun `onToggleSfx calls audio controller`() = runTest {
+        val audioController = mockk<AudioController>(relaxed = true)
+        val viewModel = createViewModel(audioController = audioController)
+
+        viewModel.onToggleSfx()
+
+        coVerify(exactly = 1) { audioController.toggleSfx() }
     }
 }

@@ -53,10 +53,14 @@ fun NavGraph() {
             val viewModel: SettingsViewModel = hiltViewModel()
             val currentUser by viewModel.currentUser.collectAsState(initial = null)
             val currentLanguage by viewModel.currentLanguage.collectAsState(initial = AppLanguage.ENGLISH)
+            val isBgmEnabled by viewModel.isBgmEnabled.collectAsState(initial = true)
+            val isSfxEnabled by viewModel.isSfxEnabled.collectAsState(initial = true)
 
             SettingsScreen(
                 currentUser = currentUser,
                 currentLanguage = currentLanguage,
+                isBgmEnabled = isBgmEnabled,
+                isSfxEnabled = isSfxEnabled,
                 uiEvent = viewModel.uiEvent,
                 onBackClicked = { navController.popBackStack() },
                 onLoginClicked = { navController.navigate(Screen.Login.route) },
@@ -66,7 +70,9 @@ fun NavGraph() {
                 onCheckInClicked = viewModel::onCheckInClicked,
                 onStoreClicked = { navController.navigate(Screen.Store.route) },
                 onHelperClicked = { navController.navigate(Screen.Helper.route) },
-                onLanguageSelected = viewModel::onLanguageSelected
+                onLanguageSelected = viewModel::onLanguageSelected,
+                onToggleBgm = viewModel::onToggleBgm,
+                onToggleSfx = viewModel::onToggleSfx
             )
         }
 
