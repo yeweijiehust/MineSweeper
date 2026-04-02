@@ -102,7 +102,8 @@ fun GameScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     GameStats(state, strings)
-                    GameControls(state, strings, true, onDifficultyChanged, onSettingsClicked, onRestartClicked)
+                    DifficultySelector(state, onDifficultyChanged)
+                    GameActions(strings, onSettingsClicked, onRestartClicked)
                     PowerUps(state, strings, onItemClicked)
                 }
 
@@ -120,12 +121,21 @@ fun GameScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
                     GameStats(state, strings)
-                    GameControls(state, strings, false, onDifficultyChanged, onSettingsClicked, onRestartClicked)
+                    DifficultySelector(state, onDifficultyChanged)
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    GameActions(strings, onSettingsClicked, onRestartClicked)
                 }
 
                 Box(modifier = Modifier.padding(bottom = 16.dp)) {
@@ -158,45 +168,46 @@ fun GameStats(state: GameState, strings: AppStrings) {
 }
 
 @Composable
-fun GameControls(
+fun DifficultySelector(
     state: GameState,
+    onDifficultyChanged: (GameMode) -> Unit
+) {
+    var isDropdownExpanded by remember { mutableStateOf(false) }
+
+    Box {
+        Button(onClick = { isDropdownExpanded = true }) {
+            Text(text = state.mode.name)
+        }
+        DropdownMenu(
+            expanded = isDropdownExpanded,
+            onDismissRequest = { isDropdownExpanded = false }
+        ) {
+            GameMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    text = { Text(text = mode.name) },
+                    onClick = {
+                        onDifficultyChanged(mode)
+                        isDropdownExpanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun GameActions(
     strings: AppStrings,
-    isLargeScreen: Boolean,
-    onDifficultyChanged: (GameMode) -> Unit,
     onSettingsClicked: () -> Unit,
     onRestartClicked: () -> Unit
 ) {
-    var isDropdownExpanded by remember { mutableStateOf(false) }
-    val alignment = if (isLargeScreen) Alignment.Start else Alignment.End
-
-    Column(horizontalAlignment = alignment) {
-        Box {
-            Button(onClick = { isDropdownExpanded = true }) {
-                Text(text = state.mode.name)
-            }
-            DropdownMenu(
-                expanded = isDropdownExpanded,
-                onDismissRequest = { isDropdownExpanded = false }
-            ) {
-                GameMode.entries.forEach { mode ->
-                    DropdownMenuItem(
-                        text = { Text(text = mode.name) },
-                        onClick = {
-                            onDifficultyChanged(mode)
-                            isDropdownExpanded = false
-                        }
-                    )
-                }
-            }
+    Row {
+        Button(onClick = onSettingsClicked) {
+            Text(text = strings.menu)
         }
-        Row(modifier = Modifier.padding(top = 8.dp)) {
-            Button(onClick = onSettingsClicked) {
-                Text(text = strings.menu)
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = onRestartClicked) {
-                Text(text = strings.restart)
-            }
+        Spacer(modifier = Modifier.width(8.dp))
+        Button(onClick = onRestartClicked) {
+            Text(text = strings.restart)
         }
     }
 }
