@@ -1,5 +1,10 @@
 package com.example.minesweeper.presentation.game
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -81,16 +87,13 @@ fun GameScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Adaptive Layout Logic: If screen is wide (>= 600dp or Landscape), use Two-Pane layout
         val isLargeScreen = maxWidth >= 600.dp && maxWidth > maxHeight
 
         if (isLargeScreen) {
-            // --- TABLET / LANDSCAPE LAYOUT ---
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Left Panel: Controls & Items
                 Column(
                     modifier = Modifier
                         .width(250.dp)
@@ -103,7 +106,6 @@ fun GameScreen(
                     PowerUps(state, strings, onItemClicked)
                 }
 
-                // Right Panel: The Board
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -114,7 +116,6 @@ fun GameScreen(
                 }
             }
         } else {
-            // --- PHONE PORTRAIT LAYOUT ---
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier
@@ -166,8 +167,6 @@ fun GameControls(
     onRestartClicked: () -> Unit
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
-
-    // Align to the left on large screens, align to the right on small portrait screens
     val alignment = if (isLargeScreen) Alignment.Start else Alignment.End
 
     Column(horizontalAlignment = alignment) {
@@ -292,11 +291,30 @@ fun CellItem(
     onCellClicked: (Int, Int) -> Unit,
     onCellLongPressed: (Int, Int) -> Unit
 ) {
+    val backgroundColor by animateColorAsState(
+        targetValue = when {
+            cell.isRevealed && cell.isMine -> Color(0xFFFF5252)
+            cell.isRevealed -> Color.LightGray
+            else -> Color.DarkGray
+        },
+        animationSpec = tween(durationMillis = 300),
+        label = "CellBackgroundColor"
+    )
+
+    val contentScale by animateFloatAsState(
+        targetValue = if (cell.isRevealed || cell.isFlagged) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "CellContentScale"
+    )
+
     BoxWithConstraints(
         modifier = modifier
             .testTag("Cell_${cell.x}_${cell.y}")
             .border(1.dp, Color.Gray)
-            .background(if (cell.isRevealed) Color.LightGray else Color.DarkGray)
+            .background(backgroundColor)
             .combinedClickable(
                 onClick = { onCellClicked(cell.x, cell.y) },
                 onLongClick = { onCellLongPressed(cell.x, cell.y) }
@@ -309,19 +327,24 @@ fun CellItem(
             (maxHeight.toPx() * 0.45f).toSp()
         }
 
-        if (cell.isRevealed) {
-            if (cell.isMine) {
-                Text(text = "💣", fontSize = dynamicFontSize)
-            } else if (cell.adjacentMines > 0) {
-                Text(
-                    text = cell.adjacentMines.toString(),
-                    color = Color.Blue,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = dynamicFontSize
-                )
+        if (contentScale > 0.01f) {
+            val contentText = when {
+                cell.isRevealed && cell.isMine -> "💣"
+                cell.isRevealed && cell.adjacentMines > 0 -> cell.adjacentMines.toString()
+                cell.isFlagged -> "🚩"
+                else -> ""
             }
-        } else if (cell.isFlagged) {
-            Text(text = "🚩", fontSize = dynamicFontSize)
+
+            Text(
+                text = contentText,
+                color = if (cell.isRevealed && !cell.isMine) Color.Blue else Color.Unspecified,
+                fontWeight = FontWeight.Bold,
+                fontSize = dynamicFontSize,
+                modifier = Modifier.graphicsLayer(
+                    scaleX = contentScale,
+                    scaleY = contentScale
+                )
+            )
         }
     }
 }
