@@ -48,7 +48,8 @@ class UserRepositoryImplTest {
         val api = mockk<MinesweeperApi>()
         val prefs = mockk<UserPreferences>()
 
-        every { prefs.userData } returns flowOf(Pair("Player1", "token_123"))
+        every { prefs.userData } returns flowOf("Player1" to "token_123")
+        every { prefs.languageFlow } returns flowOf("ENGLISH")
 
         val repository = UserRepositoryImpl(api, prefs)
         val user = repository.currentUser.first()
