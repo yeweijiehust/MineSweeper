@@ -51,6 +51,8 @@ import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.model.ItemType
 import com.example.minesweeper.presentation.theme.AppStrings
 import com.example.minesweeper.presentation.theme.LocalAppStrings
+import com.example.minesweeper.presentation.theme.getModeName
+import com.example.minesweeper.presentation.theme.getStatusName
 
 @Composable
 fun GameScreen(
@@ -102,7 +104,7 @@ fun GameScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     GameStats(state, strings)
-                    DifficultySelector(state, onDifficultyChanged)
+                    DifficultySelector(state, onDifficultyChanged, strings)
                     GameActions(strings, onSettingsClicked, onRestartClicked)
                     PowerUps(state, strings, onItemClicked)
                 }
@@ -126,7 +128,7 @@ fun GameScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     GameStats(state, strings)
-                    DifficultySelector(state, onDifficultyChanged)
+                    DifficultySelector(state, onDifficultyChanged, strings)
                 }
 
                 Row(
@@ -158,7 +160,7 @@ fun GameScreen(
 @Composable
 fun GameStats(state: GameState, strings: AppStrings) {
     Column {
-        Text(text = "${strings.status}: ${state.status.name}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(text = "${strings.status}: ${strings.getStatusName(state.status)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text(text = "${strings.time}: ${state.elapsedSeconds}s", fontSize = 14.sp)
         Text(text = "${strings.flags}: ${state.flagsPlaced} / ${state.mode.mineCount}", fontSize = 14.sp)
         if (state.usedItem) {
@@ -170,13 +172,14 @@ fun GameStats(state: GameState, strings: AppStrings) {
 @Composable
 fun DifficultySelector(
     state: GameState,
-    onDifficultyChanged: (GameMode) -> Unit
+    onDifficultyChanged: (GameMode) -> Unit,
+    strings: AppStrings
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
 
     Box {
         Button(onClick = { isDropdownExpanded = true }) {
-            Text(text = state.mode.name)
+            Text(text = strings.getModeName(state.mode))
         }
         DropdownMenu(
             expanded = isDropdownExpanded,
@@ -184,7 +187,7 @@ fun DifficultySelector(
         ) {
             GameMode.entries.forEach { mode ->
                 DropdownMenuItem(
-                    text = { Text(text = mode.name) },
+                    text = { Text(text = strings.getModeName(mode)) },
                     onClick = {
                         onDifficultyChanged(mode)
                         isDropdownExpanded = false

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.presentation.theme.LocalAppStrings
+import com.example.minesweeper.presentation.theme.getModeName
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,7 +71,7 @@ fun LeaderboardScreen(
             Text(text = "${strings.difficulty}:", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Box {
                 Button(onClick = { isDropdownExpanded = true }) {
-                    Text(text = selectedMode.name)
+                    Text(text = strings.getModeName(selectedMode))
                 }
                 DropdownMenu(
                     expanded = isDropdownExpanded,
@@ -78,7 +79,7 @@ fun LeaderboardScreen(
                 ) {
                     GameMode.entries.forEach { mode ->
                         DropdownMenuItem(
-                            text = { Text(text = mode.name) },
+                            text = { Text(text = strings.getModeName(mode)) },
                             onClick = {
                                 selectedMode = mode
                                 isDropdownExpanded = false

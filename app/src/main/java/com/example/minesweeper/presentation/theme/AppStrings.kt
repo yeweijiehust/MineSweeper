@@ -2,6 +2,8 @@ package com.example.minesweeper.presentation.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.example.minesweeper.domain.model.AppLanguage
+import com.example.minesweeper.domain.model.GameMode
+import com.example.minesweeper.domain.model.GameStatus
 
 data class AppStrings(
     val menuAndSettings: String,
@@ -61,7 +63,13 @@ data class AppStrings(
     val itemsDesc: String,
     val audioSettings: String,
     val backgroundMusic: String,
-    val soundEffects: String
+    val soundEffects: String,
+    val modeBeginner: String,
+    val modeIntermediate: String,
+    val modeExpert: String,
+    val statusOngoing: String,
+    val statusWon: String,
+    val statusLost: String
 )
 
 val englishStrings = AppStrings(
@@ -122,7 +130,13 @@ val englishStrings = AppStrings(
     itemsDesc = "Use your Coins in the Store to purchase Power-Ups:\n\n• Shield: Protects you from exactly one mine explosion.\n• Scanner: Safely reveals a cell or safely disarms a mine.\n\nNote: Using any item during a match will disable Global Leaderboard ranking for that specific game.",
     audioSettings = "Audio Settings",
     backgroundMusic = "Background Music",
-    soundEffects = "Sound Effects"
+    soundEffects = "Sound Effects",
+    modeBeginner = "Beginner",
+    modeIntermediate = "Intermediate",
+    modeExpert = "Expert",
+    statusOngoing = "Ongoing",
+    statusWon = "Won",
+    statusLost = "Lost"
 )
 
 val spanishStrings = AppStrings(
@@ -183,7 +197,13 @@ val spanishStrings = AppStrings(
     itemsDesc = "Usa tus Monedas en la Tienda para comprar Poderes:\n\n• Escudo: Te protege de exactamente una explosión de mina.\n• Escáner: Revela una casilla o desarma una mina de forma segura.\n\nNota: Usar cualquier artículo durante una partida deshabilitará la clasificación en la Tabla Global para ese juego específico.",
     audioSettings = "Configuración de Audio",
     backgroundMusic = "Música de Fondo",
-    soundEffects = "Efectos de Sonido"
+    soundEffects = "Efectos de Sonido",
+    modeBeginner = "Principiante",
+    modeIntermediate = "Intermedio",
+    modeExpert = "Experto",
+    statusOngoing = "En curso",
+    statusWon = "Ganado",
+    statusLost = "Perdido"
 )
 
 val chineseStrings = AppStrings(
@@ -244,7 +264,13 @@ val chineseStrings = AppStrings(
     itemsDesc = "在商店中使用金币购买道具：\n\n• 护盾：抵挡一次地雷爆炸。\n• 扫描仪：安全地翻开一个方块或解除一颗地雷。\n\n注意：在比赛中使用任何道具将使该局游戏无法参与全球排行榜排名。",
     audioSettings = "音频设置",
     backgroundMusic = "背景音乐",
-    soundEffects = "音效"
+    soundEffects = "音效",
+    modeBeginner = "初级",
+    modeIntermediate = "中级",
+    modeExpert = "高级",
+    statusOngoing = "进行中",
+    statusWon = "胜利",
+    statusLost = "失败"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { englishStrings }
@@ -253,4 +279,16 @@ fun getStrings(language: AppLanguage): AppStrings = when (language) {
     AppLanguage.ENGLISH -> englishStrings
     AppLanguage.SPANISH -> spanishStrings
     AppLanguage.CHINESE -> chineseStrings
+}
+
+fun AppStrings.getModeName(mode: GameMode): String = when (mode) {
+    GameMode.BEGINNER -> modeBeginner
+    GameMode.INTERMEDIATE -> modeIntermediate
+    GameMode.EXPERT -> modeExpert
+}
+
+fun AppStrings.getStatusName(status: GameStatus): String = when (status) {
+    GameStatus.ONGOING -> statusOngoing
+    GameStatus.WON -> statusWon
+    GameStatus.LOST -> statusLost
 }

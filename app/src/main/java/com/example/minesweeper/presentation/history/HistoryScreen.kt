@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.presentation.theme.LocalAppStrings
+import com.example.minesweeper.presentation.theme.getModeName
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -43,7 +44,7 @@ fun HistoryScreen(state: HistoryState, onBackClicked: () -> Unit) {
                             Spacer(modifier = Modifier.weight(1f))
                             Text(text = dateString)
                         }
-                        Text(text = "${strings.difficulty}: ${record.difficulty.name}", modifier = Modifier.padding(top = 8.dp))
+                        Text(text = "${strings.difficulty}: ${strings.getModeName(record.difficulty)}", modifier = Modifier.padding(top = 8.dp))
                         Text(text = "${strings.time}: ${record.durationSeconds} ${strings.seconds}")
                     }
                 }
