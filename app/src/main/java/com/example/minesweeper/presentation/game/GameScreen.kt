@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
+import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.model.ItemType
 import com.example.minesweeper.presentation.theme.LocalAppStrings
 
@@ -47,12 +50,36 @@ fun GameScreen(
     onRestartClicked: () -> Unit,
     onDifficultyChanged: (GameMode) -> Unit,
     onSettingsClicked: () -> Unit,
-    onItemClicked: (ItemType) -> Unit
+    onItemClicked: (ItemType) -> Unit,
+    onDismissGameOverDialog: () -> Unit
 ) {
     val strings = LocalAppStrings.current
     var isDropdownExpanded by remember { mutableStateOf(false) }
     val horizontalScroll = rememberScrollState()
     val verticalScroll = rememberScrollState()
+
+    if (state.isGameOverDialogVisible) {
+        AlertDialog(
+            onDismissRequest = onDismissGameOverDialog,
+            title = {
+                Text(text = strings.gameOver, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                val message = if (state.status == GameStatus.WON) strings.youWon else strings.youLost
+                Text(text = message, fontSize = 18.sp)
+            },
+            confirmButton = {
+                Button(onClick = onRestartClicked) {
+                    Text(text = strings.playAgain)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissGameOverDialog) {
+                    Text(text = strings.close)
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier

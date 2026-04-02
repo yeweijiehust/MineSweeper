@@ -31,7 +31,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onSettingsClicked = {},
-                onItemClicked = {}
+                onItemClicked = {},
+                onDismissGameOverDialog = {}
             )
         }
 
@@ -56,7 +57,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onSettingsClicked = {},
-                onItemClicked = {}
+                onItemClicked = {},
+                onDismissGameOverDialog = {}
             )
         }
 
@@ -84,7 +86,8 @@ class GameScreenTest {
                 onRestartClicked = {},
                 onDifficultyChanged = {},
                 onSettingsClicked = {},
-                onItemClicked = {}
+                onItemClicked = {},
+                onDismissGameOverDialog = {}
             )
         }
 

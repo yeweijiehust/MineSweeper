@@ -31,7 +31,7 @@ class GameViewModel @Inject constructor(
     private val toggleFlagUseCase: ToggleFlagUseCase,
     private val checkGameStatusUseCase: CheckGameStatusUseCase,
     private val saveGameRecordUseCase: SaveGameRecordUseCase,
-    private val observeInventoryUseCase: ObserveInventoryUseCase,
+    observeInventoryUseCase: ObserveInventoryUseCase,
     private val consumeItemUseCase: ConsumeItemUseCase
 ) : ViewModel() {
 
@@ -74,28 +74,16 @@ class GameViewModel @Inject constructor(
         val targetCell = currentBoard.cells[y][x]
         if (targetCell.isRevealed || targetCell.isFlagged) return
 
-        // SCANNER ITEM LOGIC: Reveal cell safely
         if (currentState.isScannerActive) {
             val newBoard = if (targetCell.isMine) {
                 toggleFlagUseCase(currentBoard, x, y)
             } else {
                 revealCellUseCase(currentBoard, x, y)
             }
-            val newStatus = checkGameStatusUseCase(newBoard)
-            if (newStatus != GameStatus.ONGOING) {
-                stopTimer()
-                saveRecord(newStatus)
-            }
-            _state.value = currentState.copy(
-                board = newBoard,
-                isScannerActive = false,
-                status = newStatus,
-                flagsPlaced = newBoard.cells.flatten().count { it.isFlagged }
-            )
+            processBoardUpdate(currentState.copy(isScannerActive = false), newBoard)
             return
         }
 
-        // SHIELD ITEM LOGIC: Protects from exactly one mine explosion
         if (currentState.isShieldActive && targetCell.isMine) {
             val newBoard = toggleFlagUseCase(currentBoard, x, y)
             _state.value = currentState.copy(
@@ -106,18 +94,35 @@ class GameViewModel @Inject constructor(
             return
         }
 
-        // NORMAL CLICK LOGIC
         val revealedBoard = revealCellUseCase(currentBoard, x, y)
-        val newStatus = checkGameStatusUseCase(revealedBoard)
+        processBoardUpdate(currentState, revealedBoard)
+    }
 
-        if (newStatus != GameStatus.ONGOING) {
+    private fun processBoardUpdate(currentState: GameState, newBoard: Board) {
+        var finalBoard = newBoard
+        val newStatus = checkGameStatusUseCase(finalBoard)
+
+        if (newStatus == GameStatus.WON) {
+            val flaggedCells = finalBoard.cells.map { row ->
+                row.map { cell ->
+                    if (cell.isMine && !cell.isFlagged) cell.copy(isFlagged = true) else cell
+                }
+            }
+            finalBoard = finalBoard.copy(cells = flaggedCells)
+        }
+
+        val isGameOver = newStatus != GameStatus.ONGOING
+
+        if (isGameOver) {
             stopTimer()
             saveRecord(newStatus)
         }
 
         _state.value = currentState.copy(
-            board = revealedBoard,
-            status = newStatus
+            board = finalBoard,
+            status = newStatus,
+            isGameOverDialogVisible = isGameOver,
+            flagsPlaced = finalBoard.cells.flatten().count { it.isFlagged }
         )
     }
 
@@ -154,7 +159,7 @@ class GameViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     isShieldActive = shieldActive,
                     isScannerActive = scannerActive,
-                    usedItem = true // Marks game as ineligible for Global Leaderboards
+                    usedItem = true
                 )
             }
         }
@@ -171,7 +176,8 @@ class GameViewModel @Inject constructor(
             inventory = currentInv,
             isShieldActive = false,
             isScannerActive = false,
-            usedItem = false
+            usedItem = false,
+            isGameOverDialogVisible = false
         )
     }
 
@@ -187,8 +193,13 @@ class GameViewModel @Inject constructor(
             inventory = currentInv,
             isShieldActive = false,
             isScannerActive = false,
-            usedItem = false
+            usedItem = false,
+            isGameOverDialogVisible = false
         )
+    }
+
+    fun onDismissGameOverDialog() {
+        _state.value = _state.value.copy(isGameOverDialogVisible = false)
     }
 
     private fun startTimer() {
@@ -208,8 +219,6 @@ class GameViewModel @Inject constructor(
     }
 
     private fun saveRecord(status: GameStatus) {
-        // As per requirements: Even if usedItem = true, we still save it locally.
-        // It will only be excluded from Global Leaderboard uploads in the future.
         viewModelScope.launch {
             val record = GameRecord(
                 dateTimestamp = System.currentTimeMillis(),

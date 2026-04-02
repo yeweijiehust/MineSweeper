@@ -1,6 +1,8 @@
 package com.example.minesweeper.presentation.game
 
 import app.cash.turbine.test
+import com.example.minesweeper.domain.model.Board
+import com.example.minesweeper.domain.model.Cell
 import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.GameStatus
 import com.example.minesweeper.domain.model.ItemType
@@ -18,7 +20,9 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -152,5 +156,56 @@ class GameViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         viewModel.onRestartClicked() // cleanup timer
+    }
+
+    @Test
+    fun `winning the game auto-flags mines and shows dialog`() = runTest {
+        val mockGenerate = mockk<GenerateBoardUseCase>()
+        val mockReveal = mockk<RevealCellUseCase>()
+        val mockStatus = mockk<CheckGameStatusUseCase>()
+
+        val testBoard = Board(
+            width = 2, height = 1,
+            cells = listOf(
+                listOf(
+                    Cell(0, 0, isMine = true, isFlagged = false),
+                    Cell(1, 0, isMine = false, isRevealed = true)
+                )
+            )
+        )
+
+        every { mockGenerate.invoke(any(), any(), any(), any(), any()) } returns testBoard
+        every { mockReveal.invoke(any(), any(), any()) } returns testBoard
+        every { mockStatus.invoke(any()) } returns GameStatus.WON
+
+        val viewModel = GameViewModel(
+            mockGenerate,
+            mockReveal,
+            toggleFlagUseCase,
+            mockStatus,
+            saveGameRecordUseCase,
+            mockk(relaxed = true),
+            mockk(relaxed = true)
+        )
+
+        val job = launch {
+            viewModel.state.test {
+                awaitItem()
+
+                viewModel.onCellClicked(1, 0)
+                advanceUntilIdle()
+
+                val wonState = awaitItem()
+
+                assertEquals(GameStatus.WON, wonState.status)
+                assertTrue(wonState.isGameOverDialogVisible)
+                assertTrue(wonState.board.cells[0][0].isFlagged)
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+        job.cancel()
+        viewModel.onRestartClicked()
     }
 }

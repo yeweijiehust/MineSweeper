@@ -14,5 +14,6 @@ data class GameState(
     val inventory: Map<ItemType, Int> = emptyMap(),
     val isShieldActive: Boolean = false,
     val isScannerActive: Boolean = false,
-    val usedItem: Boolean = false
+    val usedItem: Boolean = false,
+    val isGameOverDialogVisible: Boolean = false
 )

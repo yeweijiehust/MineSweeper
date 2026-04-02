@@ -15,8 +15,6 @@ data class AppStrings(
     val language: String,
     val playingAsGuest: String,
     val loggedInAs: String,
-
-    // Game Screen
     val status: String,
     val time: String,
     val flags: String,
@@ -27,8 +25,6 @@ data class AppStrings(
     val shield: String,
     val scannerOn: String,
     val scan: String,
-
-    // Store Screen
     val store: String,
     val yourBalance: String,
     val coins: String,
@@ -36,23 +32,24 @@ data class AppStrings(
     val cost: String,
     val owned: String,
     val buy: String,
-
-    // History & Leaderboard
     val victory: String,
     val defeat: String,
     val difficulty: String,
     val seconds: String,
     val error: String,
     val noRecords: String,
-
-    // Auth Screens
     val minesweeper: String,
     val username: String,
     val password: String,
     val login: String,
     val registerNow: String,
     val createAccount: String,
-    val register: String
+    val register: String,
+    val gameOver: String,
+    val youWon: String,
+    val youLost: String,
+    val playAgain: String,
+    val close: String
 )
 
 val englishStrings = AppStrings(
@@ -96,7 +93,12 @@ val englishStrings = AppStrings(
     login = "Login",
     registerNow = "Register Now",
     createAccount = "Create Account",
-    register = "Register"
+    register = "Register",
+    gameOver = "Game Over",
+    youWon = "You Won!",
+    youLost = "You Lost!",
+    playAgain = "Play Again",
+    close = "Close"
 )
 
 val spanishStrings = AppStrings(
@@ -140,7 +142,12 @@ val spanishStrings = AppStrings(
     login = "Iniciar sesión",
     registerNow = "Regístrate ahora",
     createAccount = "Crear Cuenta",
-    register = "Registrarse"
+    register = "Registrarse",
+    gameOver = "Fin del Juego",
+    youWon = "¡Ganaste!",
+    youLost = "¡Perdiste!",
+    playAgain = "Jugar de Nuevo",
+    close = "Cerrar"
 )
 
 val chineseStrings = AppStrings(
@@ -184,7 +191,12 @@ val chineseStrings = AppStrings(
     login = "登录",
     registerNow = "立即注册",
     createAccount = "创建账号",
-    register = "注册"
+    register = "注册",
+    gameOver = "游戏结束",
+    youWon = "你赢了！",
+    youLost = "你输了！",
+    playAgain = "再玩一次",
+    close = "关闭"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { englishStrings }

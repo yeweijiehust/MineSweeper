@@ -8,6 +8,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.minesweeper.domain.model.AppLanguage
 import com.example.minesweeper.presentation.auth.AuthViewModel
 import com.example.minesweeper.presentation.auth.LoginScreen
 import com.example.minesweeper.presentation.game.GameScreen
@@ -22,7 +23,6 @@ import com.example.minesweeper.presentation.settings.SettingsScreen
 import com.example.minesweeper.presentation.settings.SettingsViewModel
 import com.example.minesweeper.presentation.store.StoreScreen
 import com.example.minesweeper.presentation.store.StoreViewModel
-import com.example.minesweeper.domain.model.AppLanguage
 
 @Composable
 fun NavGraph() {
@@ -43,7 +43,8 @@ fun NavGraph() {
                 onRestartClicked = viewModel::onRestartClicked,
                 onDifficultyChanged = viewModel::onDifficultyChanged,
                 onSettingsClicked = { navController.navigate(Screen.Settings.route) },
-                onItemClicked = viewModel::onItemClicked
+                onItemClicked = viewModel::onItemClicked,
+                onDismissGameOverDialog = viewModel::onDismissGameOverDialog
             )
         }
 
