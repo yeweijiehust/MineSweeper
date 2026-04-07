@@ -1,0 +1,39 @@
+name: Android CI
+
+# Trigger the workflow on pushes and pull requests to main and develop branches
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  unit-tests:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout the repository code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Set up the Java environment (We configured JavaVersion 17 in build.gradle.kts)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle' # Automatically caches Gradle dependencies to speed up future builds
+
+      # 3. Make the Gradle Wrapper executable
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # 4. Run the local JVM Unit Tests (includes Domain, ViewModel, and Repository tests)
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
+
+      # (Optional) Uncomment the line below if you also want GitHub to verify your Roborazzi screenshots.
+      # Note: UI tests can sometimes render slightly differently on Linux (GitHub) vs Windows/Mac. 
+      # - name: Verify Roborazzi Screenshots
+      #   run: ./gradlew verifyRoborazziDebug

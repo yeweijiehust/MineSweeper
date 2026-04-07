@@ -11,6 +11,7 @@ import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.ObserveInventoryUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
+import com.example.minesweeper.domain.usecase.SubmitLeaderboardScoreUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
 import io.mockk.coVerify
 import io.mockk.every
@@ -40,6 +41,7 @@ class GameViewModelTest {
     private lateinit var observeInventoryUseCase: ObserveInventoryUseCase
     private lateinit var consumeItemUseCase: ConsumeItemUseCase
     private lateinit var audioController: AudioController
+    private lateinit var submitLeaderboardScoreUseCase: SubmitLeaderboardScoreUseCase
 
     @Before
     fun setup() {
@@ -52,6 +54,7 @@ class GameViewModelTest {
         observeInventoryUseCase = mockk()
         consumeItemUseCase = mockk(relaxed = true)
         audioController = mockk(relaxed = true)
+        submitLeaderboardScoreUseCase = mockk(relaxed = true)
 
         every { observeInventoryUseCase() } returns flowOf(mapOf(ItemType.SHIELD to 1, ItemType.SCANNER to 1))
     }
@@ -61,15 +64,18 @@ class GameViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = GameViewModel(
+    private fun createViewModel(
+        mockStatus: CheckGameStatusUseCase = checkGameStatusUseCase
+    ) = GameViewModel(
         generateBoardUseCase,
         revealCellUseCase,
         toggleFlagUseCase,
-        checkGameStatusUseCase,
+        mockStatus,
         saveGameRecordUseCase,
         observeInventoryUseCase,
         consumeItemUseCase,
-        audioController
+        audioController,
+        submitLeaderboardScoreUseCase
     )
 
     @Test
@@ -91,7 +97,7 @@ class GameViewModelTest {
     }
 
     @Test
-    fun `clicking mine changes status to LOST and saves record`() = runTest {
+    fun `clicking mine changes status to LOST and saves local record only`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.state.test {
@@ -109,6 +115,58 @@ class GameViewModelTest {
 
             coVerify(exactly = 1) { saveGameRecordUseCase(any()) }
             coVerify(exactly = 1) { audioController.playExplosion() }
+            coVerify(exactly = 0) { submitLeaderboardScoreUseCase(any(), any(), any()) }
+
+            cancelAndIgnoreRemainingEvents()
+        }
+        viewModel.onRestartClicked()
+    }
+
+    @Test
+    fun `winning without items submits to global leaderboard`() = runTest {
+        val mockStatus = mockk<CheckGameStatusUseCase>()
+        every { mockStatus.invoke(any()) } returns GameStatus.WON
+
+        val viewModel = createViewModel(mockStatus = mockStatus)
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onCellClicked(1, 1)
+
+            val wonState = awaitItem()
+            assertEquals(GameStatus.WON, wonState.status)
+            assertEquals(false, wonState.usedItem)
+
+            coVerify(exactly = 1) { saveGameRecordUseCase(any()) }
+            coVerify(exactly = 1) { submitLeaderboardScoreUseCase(GameMode.BEGINNER, any(), any()) }
+
+            cancelAndIgnoreRemainingEvents()
+        }
+        viewModel.onRestartClicked()
+    }
+
+    @Test
+    fun `winning with items skips global leaderboard submission`() = runTest {
+        val mockStatus = mockk<CheckGameStatusUseCase>()
+        every { mockStatus.invoke(any()) } returns GameStatus.WON
+
+        val viewModel = createViewModel(mockStatus = mockStatus)
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onItemClicked(ItemType.SCANNER)
+            awaitItem() // scanner active state
+
+            viewModel.onCellClicked(1, 1)
+
+            val wonState = awaitItem()
+            assertEquals(GameStatus.WON, wonState.status)
+            assertEquals(true, wonState.usedItem)
+
+            coVerify(exactly = 1) { saveGameRecordUseCase(any()) }
+            coVerify(exactly = 0) { submitLeaderboardScoreUseCase(any(), any(), any()) }
 
             cancelAndIgnoreRemainingEvents()
         }

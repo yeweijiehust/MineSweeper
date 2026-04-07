@@ -33,8 +33,8 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideLeaderboardRepository(api: MinesweeperApi): LeaderboardRepository {
-        return LeaderboardRepositoryImpl(api)
+    fun provideLeaderboardRepository(api: MinesweeperApi, userPrefs: UserPreferences): LeaderboardRepository {
+        return LeaderboardRepositoryImpl(api, userPrefs)
     }
 
     @Provides

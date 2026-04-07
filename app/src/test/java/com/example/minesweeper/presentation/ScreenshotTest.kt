@@ -164,7 +164,11 @@ class ScreenshotTest {
                     onCheckInClicked = {},
                     onStoreClicked = {},
                     onHelperClicked = {},
-                    onLanguageSelected = {}
+                    onLanguageSelected = {},
+                    isBgmEnabled = true,
+                    isSfxEnabled = true,
+                    onToggleBgm = {},
+                    onToggleSfx = {}
                 )
             }
         }

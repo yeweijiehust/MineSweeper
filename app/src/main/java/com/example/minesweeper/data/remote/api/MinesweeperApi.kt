@@ -4,6 +4,7 @@ import com.example.minesweeper.data.remote.dto.AuthRequestDto
 import com.example.minesweeper.data.remote.dto.AuthResponseDto
 import com.example.minesweeper.data.remote.dto.EconomyDto
 import com.example.minesweeper.data.remote.dto.LeaderboardEntryDto
+import com.example.minesweeper.data.remote.dto.SubmitScoreRequestDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -15,6 +16,12 @@ interface MinesweeperApi {
     suspend fun getLeaderboard(
         @Query("difficulty") difficulty: String
     ): List<LeaderboardEntryDto>
+
+    @POST("leaderboard")
+    suspend fun submitScore(
+        @Header("Authorization") token: String,
+        @Body request: SubmitScoreRequestDto
+    )
 
     @POST("login")
     suspend fun login(

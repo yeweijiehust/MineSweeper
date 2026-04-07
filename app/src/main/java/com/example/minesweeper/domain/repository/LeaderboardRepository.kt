@@ -4,5 +4,6 @@ import com.example.minesweeper.domain.model.GameMode
 import com.example.minesweeper.domain.model.LeaderboardEntry
 
 interface LeaderboardRepository {
-    suspend fun getLeaderboard(mode: GameMode): List<LeaderboardEntry>
+    suspend fun getLeaderboard(difficulty: GameMode): List<LeaderboardEntry>
+    suspend fun submitScore(difficulty: GameMode, durationSeconds: Int, dateTimestamp: Long)
 }

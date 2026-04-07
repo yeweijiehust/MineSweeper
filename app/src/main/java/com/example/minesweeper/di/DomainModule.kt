@@ -22,6 +22,7 @@ import com.example.minesweeper.domain.usecase.PurchaseItemUseCase
 import com.example.minesweeper.domain.usecase.RegisterUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
+import com.example.minesweeper.domain.usecase.SubmitLeaderboardScoreUseCase
 import com.example.minesweeper.domain.usecase.SyncUserDataUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
 import dagger.Module
@@ -115,4 +116,8 @@ object DomainModule {
     @Provides
     @ViewModelScoped
     fun provideObserveLanguageUseCase(repository: UserRepository): ObserveLanguageUseCase = ObserveLanguageUseCase(repository)
+
+    @Provides
+    @ViewModelScoped
+    fun provideSubmitLeaderboardScoreUseCase(repository: LeaderboardRepository): SubmitLeaderboardScoreUseCase = SubmitLeaderboardScoreUseCase(repository)
 }

@@ -15,6 +15,7 @@ import com.example.minesweeper.domain.usecase.GenerateBoardUseCase
 import com.example.minesweeper.domain.usecase.ObserveInventoryUseCase
 import com.example.minesweeper.domain.usecase.RevealCellUseCase
 import com.example.minesweeper.domain.usecase.SaveGameRecordUseCase
+import com.example.minesweeper.domain.usecase.SubmitLeaderboardScoreUseCase
 import com.example.minesweeper.domain.usecase.ToggleFlagUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -34,7 +35,8 @@ class GameViewModel @Inject constructor(
     private val saveGameRecordUseCase: SaveGameRecordUseCase,
     observeInventoryUseCase: ObserveInventoryUseCase,
     private val consumeItemUseCase: ConsumeItemUseCase,
-    private val audioController: AudioController
+    private val audioController: AudioController,
+    private val submitLeaderboardScoreUseCase: SubmitLeaderboardScoreUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -232,13 +234,21 @@ class GameViewModel @Inject constructor(
 
     private fun saveRecord(status: GameStatus) {
         viewModelScope.launch {
+            val timestamp = System.currentTimeMillis()
             val record = GameRecord(
-                dateTimestamp = System.currentTimeMillis(),
+                dateTimestamp = timestamp,
                 durationSeconds = _state.value.elapsedSeconds,
                 isWin = status == GameStatus.WON,
                 difficulty = _state.value.mode
             )
             saveGameRecordUseCase(record)
+
+            if (status == GameStatus.WON && !_state.value.usedItem) {
+                try {
+                    submitLeaderboardScoreUseCase(_state.value.mode, _state.value.elapsedSeconds, timestamp)
+                } catch (e: Exception) {
+                }
+            }
         }
     }
 
