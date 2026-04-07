@@ -1,5 +1,7 @@
 # MineSweeper
 
+[中文说明](README.zh-CN.md)
+
 An Android Minesweeper app built with Kotlin and Jetpack Compose. This project goes beyond a basic clone by combining classic grid-based gameplay with account-based progression, a coin economy, purchasable power-ups, local match history, multilingual UI, audio controls, and online leaderboards.
 
 ## Overview
@@ -129,6 +131,10 @@ The app talks to a hosted backend for:
 Current base URL in source:
 
 `https://minesweeperfastifyapi-production.up.railway.app/`
+
+Backend repository:
+
+[Minesweeper_Fastify_API](https://github.com/yeweijiehust/Minesweeper_Fastify_API)
 
 ## Project Structure
 
