@@ -23,7 +23,7 @@ class PurchaseItemUseCaseTest {
         val success = useCase(ItemType.SCANNER)
 
         assertEquals(true, success)
-        coVerify(exactly = 1) { economyRepository.removeCoins(100) }
+        coVerify(exactly = 1) { economyRepository.removeCoins(10) }
         coVerify(exactly = 1) { inventoryRepository.addItem(ItemType.SCANNER, 1) }
     }
 
@@ -32,7 +32,7 @@ class PurchaseItemUseCaseTest {
         val economyRepository = mockk<EconomyRepository>(relaxed = true)
         val inventoryRepository = mockk<InventoryRepository>(relaxed = true)
 
-        coEvery { economyRepository.getCoins() } returns 50
+        coEvery { economyRepository.getCoins() } returns 5
 
         val useCase = PurchaseItemUseCase(economyRepository, inventoryRepository)
         val success = useCase(ItemType.SHIELD)

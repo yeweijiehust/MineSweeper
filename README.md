@@ -52,8 +52,8 @@ The app supports:
 
 The in-game item system adds a light progression layer on top of standard Minesweeper:
 
-- `Scanner` (`100` coins): safely reveals a cell or disarms a mine by flagging it
-- `Shield` (`200` coins): prevents one mine-triggered loss and converts that mine interaction into a flagged cell
+- `Scanner` (`10` coins): safely reveals a cell or disarms a mine by flagging it
+- `Shield` (`20` coins): prevents one mine-triggered loss and converts that mine interaction into a flagged cell
 
 Using any item marks the current match as non-ranked, so item-assisted wins are not submitted to the global leaderboard.
 
